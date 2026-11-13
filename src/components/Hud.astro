@@ -14,7 +14,7 @@ const reg = registerHref();
     {NAV.map((n) => (
       <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>
     ))}
-    <a class="nav-cta" href={reg ?? '/passes/'} data-register>Register</a>
+    <a class="nav-cta" href={reg ?? '/signup/'} data-register>Register</a>
     <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="pause"><i aria-hidden="true"></i><span>Menu</span></button>
   </nav>
 </header>

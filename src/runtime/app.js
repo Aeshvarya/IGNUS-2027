@@ -74,7 +74,7 @@ function mountPage() {
   controller?.destroy();
   const page = document.body.dataset.page || 'home';
   controller = page === 'home' ? mountHome(app) : mountGeneric(app, page);
-  if (page !== 'home') sound.setRealm('shift');
+  if (page !== 'home') sound.setRealm(document.body.dataset.realm === 'ordinary' ? 'ordinary' : 'shift');
   unmountMotion?.();
   const stopMotion = mountMotion(), stopCountdowns = mountCountdowns();
   unmountMotion = () => { stopMotion(); stopCountdowns(); };

@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import AuthShell from '../components/AuthShell.astro';
+import '../styles/auth.css';
+---
+<Base page="signup" realm="ordinary" title="Create account" description="Create your IGNUS '27 account to register for events and passes.">
+  <AuthShell title="Create Account" action="signup" step="Step 1 of 2">
+    <div class="two">
+      <label class="field"><input type="text" name="firstName" placeholder=" " autocomplete="given-name" required><span>Name</span><small class="field-err"></small></label>
+      <label class="field"><input type="text" name="lastName" placeholder=" " autocomplete="family-name" required><span>Last Name</span><small class="field-err"></small></label>
+    </div>
+    <label class="field"><input type="email" name="email" placeholder=" " autocomplete="email" required><span>Email</span><small class="field-err"></small></label>
+    <label class="field"><input type="password" name="password" placeholder=" " autocomplete="new-password" required minlength="8"><span>Password</span><small class="field-err"></small></label>
+    <label class="field"><input type="password" name="confirmPassword" placeholder=" " autocomplete="new-password" required data-match="password"><span>Confirm Password</span><small class="field-err"></small></label>
+    <button class="auth-btn" type="submit">Sign Up</button>
+    <p class="auth-alt" slot="after">Already have an account? <a href="/login/">Sign In</a></p>
+  </AuthShell>
+</Base>

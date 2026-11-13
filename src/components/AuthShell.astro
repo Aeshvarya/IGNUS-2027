@@ -1,0 +1,25 @@
+---
+/**
+ * Login / sign-up / profile layout from the Figma "Register" frames: a frosted glass form panel
+ * on the left, a light card with the IGNUS crest on the right, over the live dusk world.
+ */
+interface Props { title: string; action: 'login' | 'signup' | 'profile'; step?: string }
+const { title, action, step } = Astro.props;
+---
+<section class="auth">
+  <div class="auth-shell">
+    <div class="auth-glass" data-reveal="card">
+      {step && <p class="auth-step">{step}</p>}
+      <h1 class="auth-title">{title}</h1>
+      <form class="auth-form" data-auth-form={action} novalidate>
+        <slot />
+        <p class="auth-msg" data-auth-msg role="status" aria-live="polite" hidden></p>
+      </form>
+      <slot name="after" />
+    </div>
+    <div class="auth-card" aria-hidden="true">
+      <img src="/logos/wordmark-title.svg" alt="" width="1558" height="768">
+      <p>IIT Jodhpur · The Isekai Shift</p>
+    </div>
+  </div>
+</section>
