@@ -96,7 +96,7 @@ The build output (`dist/`) is plain static files. Any static host works:
 
 - **Cloudflare Pages / Netlify:** build command `npm run build`, output `dist`, set `SITE_URL`.
   `public/_headers` (cache + security headers) is picked up automatically.
-- **Vercel:** same build settings; port the rules in `public/_headers` to `vercel.json`.
+- **Vercel:** `vercel.json` sets the build and mirrors the rules in `public/_headers`; set `SITE_URL`.
 - **College server (nginx/Apache):** serve `dist/` and copy the cache rules from `public/_headers`.
   Put a CDN in front for fest-week traffic.
 
