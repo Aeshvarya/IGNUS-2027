@@ -7,61 +7,28 @@ import { passHref } from '../lib/api';
 import '../styles/pages.css';
 
 const passes = (await getCollection('passes')).sort((a, b) => a.data.order - b.data.order);
-
-// Tier blurbs live here (not in passes.json) so the JSON stays one entry per pass.
-const TIERS = [
-  { id: 'imperial', name: 'Imperial', who: 'Coming from outside Jodhpur and need a place to stay. The full fest, with accommodation.' },
-  { id: 'royal', name: 'Royal', who: 'Live in Jodhpur, or sorting your own stay. The full fest, no accommodation.' },
-  { id: 'pronite', name: 'Pronite', who: 'Jodhpur residents who only want the final day and the closing night.' },
-] as const;
-const LANES = { gold: 'Gold Lane', silver: 'Silver Lane' } as const;
-
-// Passes without a tier (e.g. a new placeholder) still show up, in their own group at the end.
-const groups = [
-  ...TIERS.map((t) => ({ ...t, items: passes.filter((p) => p.data.tier === t.id) })),
-  { id: 'other', name: 'More passes', who: '', items: passes.filter((p) => !p.data.tier) },
-].filter((g) => g.items.length);
-// What each price mark means. A mark shows on the page only once its text is filled in here.
-const FOOTNOTES: Record<string, string> = { '*': '', '**': '' };
-const noteFor = (mark?: string) => (mark && FOOTNOTES[mark]) || '';
-const usedMarks = [...new Set(passes.map((p) => p.data.mark).filter((m): m is string => !!m && !!noteFor(m)))];
 ---
-<Base page="passes" title="Passes" description="IGNUS '27 passes: Imperial (four days with stay), Royal (four days) and Pronite (last day), each in Gold and Silver lanes.">
+<Base page="passes" title="Passes" description="IGNUS '27 passes: day passes, full four-day passes and pass + stay packages.">
   <div class="page-scrim" aria-hidden="true"></div>
   <div class="page">
-    <PageHero kicker="Entry tokens" sticker="s-saffron" title="Choose your pass" lede="Three tiers, each in a Gold or Silver lane. Gold and Silver differ only in the entry lane you use at the gate." />
-    {groups.map((g) => (
-      <section class:list={['pass-tier', `pt-${g.id}`]} aria-labelledby={`tier-${g.id}`}>
-        <div class="pass-tier-head">
-          <h2 id={`tier-${g.id}`}>{g.name}</h2>
-          {g.who && <p>{g.who}</p>}
-        </div>
-        <ul class="pass-grid" data-stagger>
-          {g.items.map((p) => {
-            const href = passHref({ id: p.id, url: p.data.url });
-            const lane = p.data.lane;
-            return (
-              <li class:list={['pass', p.data.highlight && 'is-hl', lane && `lane-${lane}`]}>
-                {lane
-                  ? <p class="lane-band"><b>{LANES[lane]}</b><span>{p.data.blurb}</span></p>
-                  : p.data.highlight ? <p class="sticker s-rani">Most picked</p> : <span class="label">Pass</span>}
-                <h3>{p.data.name}</h3>
-                <span class="price">{p.data.price}{noteFor(p.data.mark) && <sup>{p.data.mark}</sup>}<small>+ GST</small></span>
-                <div>
-                  {!lane && <p class="label" style="margin:0 0 .8rem">{p.data.blurb}</p>}
-                  <ul>{p.data.perks.map((perk) => <li>{perk}</li>)}</ul>
-                </div>
-                {href ? <a class="btn btn-primary" href={href}>Get {p.data.name}</a> : <span class="btn btn-primary" aria-disabled="true">On sale soon</span>}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-    ))}
-    <div class="pass-note">
-      <p class="label">All prices exclude GST, which is added at payment.</p>
-      {usedMarks.map((m) => <p class="label"><sup>{m}</sup> {FOOTNOTES[m]}</p>)}
-    </div>
+    <PageHero kicker="Entry tokens" sticker="s-saffron" title="Choose your pass" lede="Every pass gets you inside the magic circle. Pick how long you stay." />
+    <ul class="pass-grid" data-stagger>
+      {passes.map((p) => {
+        const href = passHref({ id: p.id, url: p.data.url });
+        return (
+          <li class:list={['pass', p.data.highlight && 'is-hl']}>
+            {p.data.highlight ? <p class="sticker s-rani">Most picked</p> : <span class="label">Pass</span>}
+            <h2>{p.data.name}</h2>
+            <span class="price">{p.data.price}</span>
+            <div>
+              <p class="label" style="margin:0 0 .8rem">{p.data.blurb}</p>
+              <ul>{p.data.perks.map((perk) => <li>{perk}</li>)}</ul>
+            </div>
+            {href ? <a class="btn btn-primary" href={href}>Get {p.data.name}</a> : <span class="btn btn-primary" aria-disabled="true">On sale soon</span>}
+          </li>
+        );
+      })}
+    </ul>
   </div>
   <Footer />
 </Base>

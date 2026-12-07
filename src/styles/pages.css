@@ -102,28 +102,8 @@
 .pass-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem; align-items: stretch; }
 .pass { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: .8rem; height: 100%; padding: 1.5rem; background: var(--ink); border: 3px solid var(--paper); border-radius: 6px; box-shadow: 8px 8px 0 var(--line-shift); }
 .pass.is-hl { box-shadow: 10px 10px 0 var(--accent); transform: translateY(-6px); }
-.pass h2, .pass h3 { margin: 0; font-family: var(--f-pop); font-weight: 400; font-size: var(--t-l); text-transform: uppercase; line-height: 1.05; color: var(--paper); }
+.pass h2 { margin: 0; font-family: var(--f-pop); font-weight: 400; font-size: var(--t-l); text-transform: uppercase; line-height: 1.05; color: var(--paper); }
 .pass .price { font-family: var(--f-pop); font-size: var(--t-xl); line-height: 1; color: var(--acid); text-shadow: 3px 3px 0 var(--accent); }
-.pass .price sup { font-size: .45em; vertical-align: top; margin-left: .1em; text-shadow: none; }
-.pass .price small { margin-left: .5rem; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--lilac); text-shadow: none; }
-
-/* pass tiers (Imperial / Royal / Pronite) and Gold / Silver lanes */
-.pass-tier { --tier: var(--rani); display: grid; gap: 1.2rem; margin-block: 0 3rem; }
-.pt-royal { --tier: #86a0ff; }
-.pt-pronite { --tier: var(--portal); }
-.pass-tier-head { display: grid; gap: .4rem; max-width: 46rem; }
-.pass-tier-head h2 { margin: 0; font-family: var(--f-pop); font-weight: 400; font-size: var(--t-xl); text-transform: uppercase; line-height: 1; color: var(--paper); text-shadow: 4px 4px 0 var(--tier); }
-.pass-tier-head p { margin: 0; font-size: var(--t-s); color: var(--lilac); }
-.pass[class*="lane-"] { padding-top: 0; overflow: hidden; box-shadow: 8px 8px 0 var(--tier, var(--line-shift)); }
-.pass.lane-gold { --lane: #ffc83d; }
-.pass.lane-silver { --lane: #d6d9e6; }
-.lane-band { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .3rem 1rem; margin: 0 -1.5rem; padding: .7rem 1.5rem; background: var(--lane); color: var(--ink); border-bottom: 3px solid var(--paper); }
-.lane-band b { font-family: var(--f-pop); font-weight: 400; font-size: var(--t-m); text-transform: uppercase; letter-spacing: .04em; }
-.lane-band span { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .1em; text-transform: uppercase; }
-.pass[class*="lane-"] li::before { background: var(--lane); }
-.pass[class*="lane-"] .btn-primary { background: var(--lane); color: var(--ink); }
-.pass-note { display: grid; gap: .3rem; margin-top: -1rem; }
-.pass-note p { margin: 0; }
 .pass ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
 .pass li { display: grid; grid-template-columns: 1rem 1fr; gap: .6rem; font-size: var(--t-s); color: var(--paper); line-height: 1.4; }
 .pass li::before { content: ""; width: .55rem; height: .55rem; margin-top: .45rem; transform: rotate(45deg); background: var(--acid); }
