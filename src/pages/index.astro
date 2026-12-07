@@ -7,6 +7,21 @@ import { registerHref } from '../lib/api';
 import '../styles/home.css';
 
 const reg = registerHref();
+
+// Fest dates for the hero, from SITE.dates: "18 – 21 Feb 2027" (months/years only repeat when they differ).
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { ...o, timeZone: SITE.timezone });
+const startD = new Date(SITE.dates.start);
+const endD = new Date(SITE.dates.end);
+const sameYear = fmt(startD, { year: 'numeric' }) === fmt(endD, { year: 'numeric' });
+const sameMonth = sameYear && fmt(startD, { month: 'short' }) === fmt(endD, { month: 'short' });
+const festStart = {
+  iso: fmt(startD, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'),
+  label: fmt(startD, sameMonth ? { day: 'numeric' } : sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }),
+};
+const festEnd = {
+  iso: fmt(endD, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'),
+  label: fmt(endD, { day: 'numeric', month: 'short', year: 'numeric' }),
+};
 const pronites = (await getCollection('pronites')).sort((a, b) => a.data.night - b.data.night);
 const QUESTS = [
   { q: -1, title: 'Cross the berm', text: 'The main quest. Step inside the magic circle. Everything after is the story.', tag: 'Main', href: null },
@@ -22,9 +37,11 @@ const QUESTS = [
 
   <section class="hero" id="hero">
     <h1 class="wordmark"><img src="/logos/wordmark-date.svg" alt="IGNUS 2027" width="1721" height="677" fetchpriority="high"></h1>
-    <p class="subline"><span class="isekai">{SITE.theme}</span><span class="hi" lang="hi">{SITE.themeHi}</span></p>
-    <p class="eyebrow">{SITE.college} · Annual fest</p>
-    <a class="cue" href="#theme"><span>Scroll to cross the berm</span><i aria-hidden="true"></i></a>
+    <p class="fest-line">
+      <span class="fest-where">{SITE.college} · Annual fest</span>
+      <span class="fest-dates"><time datetime={festStart.iso}>{festStart.label}</time> – <time datetime={festEnd.iso}>{festEnd.label}</time></span>
+    </p>
+    <a class="cue" href="#theme"><span>Scroll to step through the portal</span><i aria-hidden="true"></i></a>
   </section>
 
   <section class="theme" id="theme">
