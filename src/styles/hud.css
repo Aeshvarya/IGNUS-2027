@@ -11,6 +11,8 @@
 .is-shift .brand img { filter: drop-shadow(3px 3px 0 var(--accent)); }
 /* the mascot mark is taller than it is wide, so it gets more height than the old wordmark */
 .brand img.brand-mark { height: clamp(40px, 2.4vw + 22px, 56px); }
+/* the mascot mark shows as drawn on every page: no shadow or colour behind it */
+.brand img.brand-mark, .is-shift .brand img.brand-mark { filter: none; }
 .hud-nav { display: flex; gap: 1.4rem; align-items: center; }
 .hud-nav a { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .18em; text-transform: uppercase; color: var(--fg-dim); text-decoration: none; padding-block: .55rem; }
 .hud-nav a:hover, .hud-nav a[aria-current="page"] { color: var(--fg); }
@@ -55,7 +57,7 @@
   display: grid; gap: 1.4rem; background: var(--ink); border: 3px solid var(--paper); border-radius: 6px; box-shadow: 10px 10px 0 var(--accent);
 }
 .pause-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
-.pause-title { margin: 0; font-family: var(--f-pop); font-size: var(--t-lx); text-transform: uppercase; line-height: 1; text-shadow: 3px 3px 0 var(--accent); }
+.pause-title { margin: 0; font-family: var(--f-pop); font-size: var(--t-lx); text-transform: uppercase; line-height: 1; text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 var(--accent); }
 .pause-close {
   min-width: 44px; min-height: 44px; cursor: pointer; font-family: var(--f-pop); font-size: var(--t-s); text-transform: uppercase;
   color: var(--ink); background: var(--acid); border: 2.5px solid var(--ink); box-shadow: 3px 3px 0 var(--paper);

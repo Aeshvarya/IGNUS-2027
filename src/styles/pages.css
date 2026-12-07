@@ -6,7 +6,7 @@
 .page-scrim { position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(13, 6, 24, .3) 0%, rgba(13, 6, 24, .74) 38%, rgba(13, 6, 24, .9) 100%); }
 .page-hero { display: grid; gap: 1rem; max-width: 52rem; }
 .page-hero .sticker { align-self: start; justify-self: start; }
-.page-title { margin: 0; font-family: var(--f-pop); font-weight: 400; font-size: clamp(2.6rem, 1.4rem + 5.4vw, 6.2rem); line-height: .95; text-transform: uppercase; color: var(--paper); text-shadow: 4px 4px 0 var(--accent); text-wrap: balance; }
+.page-title { margin: 0; font-family: var(--f-pop); font-weight: 400; font-size: clamp(2.6rem, 1.4rem + 5.4vw, 6.2rem); line-height: .95; text-transform: uppercase; color: var(--paper); text-shadow: 2px 2px 0 var(--ink), 5px 5px 0 var(--accent); text-wrap: balance; }
 .page-lede { margin: 0; max-width: 60ch; font-size: var(--t-m); color: var(--paper); }
 
 .panel-ink { position: relative; background: var(--ink); border: 3px solid var(--paper); border-radius: 6px; box-shadow: 8px 8px 0 var(--accent); padding: clamp(1.1rem, 3vw, 2rem); }
@@ -103,7 +103,7 @@
 .pass { display: grid; grid-template-rows: auto auto auto 1fr auto; gap: .8rem; height: 100%; padding: 1.5rem; background: var(--ink); border: 3px solid var(--paper); border-radius: 6px; box-shadow: 8px 8px 0 var(--line-shift); }
 .pass.is-hl { box-shadow: 10px 10px 0 var(--accent); transform: translateY(-6px); }
 .pass h2 { margin: 0; font-family: var(--f-pop); font-weight: 400; font-size: var(--t-l); text-transform: uppercase; line-height: 1.05; color: var(--paper); }
-.pass .price { font-family: var(--f-pop); font-size: var(--t-xl); line-height: 1; color: var(--acid); text-shadow: 3px 3px 0 var(--accent); }
+.pass .price { font-family: var(--f-pop); font-size: var(--t-xl); line-height: 1; color: var(--acid); text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 var(--accent); }
 .pass ul { margin: 0; padding: 0; list-style: none; display: grid; gap: .5rem; }
 .pass li { display: grid; grid-template-columns: 1rem 1fr; gap: .6rem; font-size: var(--t-s); color: var(--paper); line-height: 1.4; }
 .pass li::before { content: ""; width: .55rem; height: .55rem; margin-top: .45rem; transform: rotate(45deg); background: var(--acid); }

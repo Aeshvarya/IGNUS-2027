@@ -2,7 +2,7 @@
 .kicker { margin: 0; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .24em; text-transform: uppercase; color: var(--copper); }
 .is-shift .kicker { color: var(--lilac); }
 .h2 { margin: 0; font-family: var(--f-carved); font-weight: 400; font-size: var(--t-xl); line-height: 1.04; text-wrap: balance; color: var(--fg); }
-body.is-shift .h2 { font-family: var(--f-pop); text-transform: uppercase; letter-spacing: 0; line-height: 1.02; color: var(--paper); text-shadow: 3px 3px 0 var(--accent); }
+body.is-shift .h2 { font-family: var(--f-pop); text-transform: uppercase; letter-spacing: 0; line-height: 1.02; color: var(--paper); text-shadow: 2px 2px 0 var(--ink), 4px 4px 0 var(--accent); }
 .lede { margin: 0; max-width: 60ch; color: var(--fg); }
 .eyebrow { margin: .2rem 0 0; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .24em; text-transform: uppercase; color: var(--fg-dim); }
 .hud-line { margin: 0; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .24em; text-transform: uppercase; color: var(--portal); font-variant-numeric: tabular-nums; }

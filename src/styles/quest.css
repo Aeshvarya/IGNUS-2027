@@ -33,7 +33,7 @@
 .quest-steps i { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; font-style: normal; font-family: var(--f-pop); font-size: .72rem; color: var(--paper); background: rgba(203, 188, 255, .25); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
 .quest-steps li.is-on { color: var(--paper); }
 .quest-steps li.is-on i { color: var(--ink); background: var(--acid); }
-.quest-title { margin: .2rem 0 0; font-family: var(--f-pop); font-weight: 400; font-size: var(--t-lx); line-height: 1; text-transform: uppercase; color: var(--paper); text-shadow: 4px 4px 0 var(--accent); text-wrap: balance; }
+.quest-title { margin: .2rem 0 0; font-family: var(--f-pop); font-weight: 400; font-size: var(--t-lx); line-height: 1; text-transform: uppercase; color: var(--paper); text-shadow: 2px 2px 0 var(--ink), 5px 5px 0 var(--accent); text-wrap: balance; }
 .quest-lede { margin: 0; font-size: var(--t-s); color: var(--lilac); }
 
 /* class picker */
