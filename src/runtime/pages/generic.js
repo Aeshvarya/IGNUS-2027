@@ -1,7 +1,7 @@
 import { mountEventFilters } from './events.js';
 import { mountSchedule } from './schedule.js';
 import { mountAuth } from './auth.js';
-import { mountSignup } from './signup.js';
+import { mountQuest } from './quest.js';
 
 /**
  * Controller for content pages. They live inside the Shift: the world holds a pose per page
@@ -9,7 +9,7 @@ import { mountSignup } from './signup.js';
  * to keep reading smooth and save battery.
  */
 const POSES = { events: 5, event: 4.7, schedule: 4.35, pronites: 3.55, passes: 4.6, sponsors: 5.4, team: 4.15, faq: 5.25, '404': 3.2, login: 0.42, signup: 0.6, profile: 0.78 };
-const PAGE_UI = { events: mountEventFilters, schedule: mountSchedule, login: mountAuth, signup: mountSignup, profile: mountAuth };
+const PAGE_UI = { events: mountEventFilters, schedule: mountSchedule, login: mountQuest, signup: mountQuest, profile: mountAuth };
 
 export function mountGeneric(_app, page) {
   const u = POSES[page] ?? 5;

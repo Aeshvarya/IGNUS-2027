@@ -1,4 +1,4 @@
-/* Sign-up as character creation: a live player pass beside a sticker-style quest panel, in the Shift's ink and neon. */
+/* Account pages as a game: a live player pass beside a sticker-style quest panel, in the Shift's ink and neon (sign-up and sign-in). */
 .quest { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: calc(6.5rem + env(safe-area-inset-top, 0px)) 0 3rem; }
 .quest-shell { width: min(100%, 64rem); display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
 
@@ -83,3 +83,22 @@
   .ppass-xp-label { justify-self: center; }
 }
 @media (prefers-reduced-motion: reduce) { .ppass::after { animation: none; } }
+
+/* sign-in extras */
+.quest-kicker { margin-bottom: -.2rem; }
+.ppass-lock .lk-on { display: none; color: var(--acid); }
+.ppass.is-ready .ppass-lock .lk-off { display: none; }
+.ppass.is-ready .ppass-lock .lk-on { display: inline; }
+.ppass.is-ready .ppass-crest { outline-color: var(--acid); }
+.peek-wrap { position: relative; }
+.peek { position: absolute; right: .5rem; top: 25px; transform: translateY(-50%); min-height: 34px; padding: .3rem .7rem; font-family: var(--f-hud); font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--paper); background: transparent; border: 1.5px solid rgba(255, 244, 226, .35); border-radius: 6px; cursor: pointer; }
+.peek:hover, .peek[aria-pressed="true"] { border-color: var(--acid); color: var(--acid); }
+.peek:focus-visible { outline: 3px solid var(--portal); outline-offset: 2px; }
+.peek-wrap .field input { padding-right: 5rem; }
+.quest-or { margin: 0; color: var(--lilac); }
+.quest-or::before, .quest-or::after { background: var(--line-shift); }
+.quest-google { justify-self: stretch; display: flex; align-items: center; justify-content: center; gap: .7rem; min-height: 48px; padding: .6rem 1.2rem; text-decoration: none; font-family: var(--f-pop); font-size: var(--t-xs); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--portal); transition: transform .15s, box-shadow .15s; }
+.quest-google:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--portal); }
+.quest-google svg { width: 20px; height: 20px; flex: none; }
+.quest-kicker { justify-self: start; }
+.ppass.long-name .ppass-name { font-size: var(--t-m); }

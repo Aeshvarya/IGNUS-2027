@@ -8,7 +8,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE, AVATARS, AVATAR_KEYS } from '../config/site';
 import '../styles/auth.css';
-import '../styles/signup.css';
+import '../styles/quest.css';
 
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { ...o, timeZone: SITE.timezone });
 const dates = `${fmt(new Date(SITE.dates.start), { day: 'numeric' })} – ${fmt(new Date(SITE.dates.end), { day: 'numeric', month: 'short', year: 'numeric' })}`;
