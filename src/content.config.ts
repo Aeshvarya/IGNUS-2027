@@ -52,11 +52,6 @@ const passes = defineCollection({
     url: z.string().url().nullable().optional(),
     highlight: z.boolean().default(false),
     order: z.number().default(100),
-    // Tier groups the passes on the Passes page; lane is the entry lane printed on the card.
-    tier: z.enum(['imperial', 'royal', 'pronite']).optional(),
-    lane: z.enum(['gold', 'silver']).optional(),
-    // Footnote mark printed after the price (e.g. "*"), matching the price sheet.
-    mark: z.string().optional(),
   }),
 });
 
