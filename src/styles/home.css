@@ -17,10 +17,17 @@
 @keyframes drip { 0% { transform: scaleY(0); opacity: 1 } 60% { transform: scaleY(1); opacity: 1 } 100% { transform: scaleY(1); opacity: 0 } }
 
 .theme { min-height: 150vh; display: flex; align-items: center; }
-.panel { position: relative; max-width: 34rem; display: flex; flex-direction: column; gap: 1.1rem; padding-block: 2rem; }
-.scrim::before { content: ""; position: absolute; inset: -18% -30% -18% -60%; background: radial-gradient(closest-side, var(--scrim), transparent); z-index: -1; pointer-events: none; }
-.def { margin: .5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--line); display: grid; gap: .35rem; font-family: var(--f-hud); font-size: var(--t-xs); line-height: 1.75; color: var(--fg-dim); }
-.def b { color: var(--fg); letter-spacing: .06em; }
+
+/* about us: a solid, blurred card so the copy stays readable over the bright sky */
+.about-card { position: relative; width: min(100%, 40rem); display: grid; gap: 1.1rem; padding: clamp(1.3rem, 3vw, 2.4rem); background: rgba(10, 6, 3, .8); -webkit-backdrop-filter: blur(14px) saturate(1.2); backdrop-filter: blur(14px) saturate(1.2); border: 1px solid var(--line); border-left: 3px solid var(--portal); border-radius: 10px; box-shadow: 0 24px 60px var(--shadow); }
+.about-card .kicker { color: var(--portal); }
+.about-card .lede { font-size: var(--t-m); line-height: 1.65; color: var(--lichen); }
+.about-stats { list-style: none; margin: .4rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.3rem 1rem; }
+.about-stats li { display: grid; grid-template-columns: 2.2rem 1fr; grid-template-rows: auto auto; column-gap: .7rem; align-items: center; }
+.about-stats svg { grid-row: 1 / span 2; width: 2.2rem; height: 2.2rem; color: var(--copper); }
+.about-stats b { font-family: var(--f-pop); font-weight: 400; font-size: var(--t-l); line-height: 1; color: var(--portal); }
+.about-stats span { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--lichen-dim); }
+@media (max-width: 560px) { .about-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 .rift { height: 280vh; }
 .rift-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; display: grid; place-items: center; text-align: center; }
