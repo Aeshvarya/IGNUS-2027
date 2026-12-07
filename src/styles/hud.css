@@ -9,6 +9,8 @@
 .brand { display: block; line-height: 0; text-decoration: none; }
 .brand img { display: block; height: clamp(28px, 2.2vw + 12px, 40px); width: auto; filter: drop-shadow(0 2px 6px var(--shadow)); }
 .is-shift .brand img { filter: drop-shadow(3px 3px 0 var(--accent)); }
+/* the mascot mark is taller than it is wide, so it gets more height than the old wordmark */
+.brand img.brand-mark { height: clamp(40px, 2.4vw + 22px, 56px); }
 .hud-nav { display: flex; gap: 1.4rem; align-items: center; }
 .hud-nav a { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .18em; text-transform: uppercase; color: var(--fg-dim); text-decoration: none; padding-block: .55rem; }
 .hud-nav a:hover, .hud-nav a[aria-current="page"] { color: var(--fg); }
