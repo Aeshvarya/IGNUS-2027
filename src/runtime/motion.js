@@ -7,7 +7,7 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 /**
  * Page-level motion, mounted on every page load and reverted before the router swaps the page:
- * heading reveals, sticker slap-ins, card entrances, the Coleridge quote lighting up word by
+ * heading reveals, sticker slap-ins, card entrances, the portal line lighting up word by
  * word, and magnetic buttons. Everything is skipped under prefers-reduced-motion.
  */
 export function mountMotion() {
@@ -47,8 +47,8 @@ export function mountMotion() {
         scrollTrigger: { trigger: list, start: 'top 88%', once: true },
       });
     });
-    // the Coleridge quote lights up as you approach the rift
-    const quote = document.querySelector('.coleridge p');
+    // the portal line lights up word by word as you approach the rift
+    const quote = document.querySelector('.rift-line');
     if (quote) {
       const sp = SplitText.create(quote, { type: 'words', wordsClass: 'qw' });
       splits.push(sp);
