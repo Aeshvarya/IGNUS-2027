@@ -20,9 +20,12 @@ const problems = [];
 const browser = await chromium.launch();
 for (const [w, h, tag] of [[1280, 800, 'desktop'], [390, 844, 'phone']]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+  // Answer API calls here, as a backend that is down, so the test never waits on the real one
+  // (preview proxies /backend to it, and a cold or stuck backend would outlast the page timeout).
+  await ctx.route('**/backend/**', (r) => r.fulfill({ status: 503, json: { code: 'UNAVAILABLE', error: 'Stubbed in the smoke test.' } }));
   const page = await ctx.newPage();
-  // API responses (401 when signed out, 404, a backend that is down) are page states, not page errors:
-  // the browser still logs them, so skip /backend/ requests here. The API checklist covers the API itself.
+  // API error responses are page states, not page errors: the browser still logs them,
+  // so skip /backend/ requests here. The API checklist covers the API itself.
   page.on('console', (m) => { if (m.type() === 'error' && !m.location().url?.includes('/backend/')) problems.push(`[${tag}] ${page.url()} console: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`[${tag}] ${page.url()} pageerror: ${e.message}`));
   for (const p of PAGES) {
