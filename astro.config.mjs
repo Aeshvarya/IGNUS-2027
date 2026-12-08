@@ -9,6 +9,11 @@ if (!process.env.SITE_URL && process.argv.includes('build')) {
   console.warn('\n[ignus] SITE_URL is not set: canonical, social-share and sitemap URLs will point at localhost.\n');
 }
 
+// The backend sends no CORS headers and sets host-only cookies, so the browser must reach it on the site's
+// own origin. In dev, /backend/* is proxied to API_PROXY_TARGET (production: a Vercel rewrite, same prefix).
+// Set PUBLIC_API_BASE_URL=/backend in .env (see .env.example) to turn accounts on.
+const apiTarget = process.env.API_PROXY_TARGET || 'https://ignus27-ymbc.onrender.com';
+
 export default defineConfig({
   site,
   output: 'static',
@@ -26,6 +31,11 @@ export default defineConfig({
   devToolbar: { enabled: false },
   vite: {
     plugins: [handoffPreview()],
+    server: {
+      proxy: {
+        '/backend': { target: apiTarget, changeOrigin: true, rewrite: (p) => p.replace(/^\/backend/, '') },
+      },
+    },
     build: {
       target: 'es2022',
       assetsInlineLimit: 0,

@@ -18,7 +18,8 @@
     "astro": "astro",
     "budget": "node scripts/check-budget.mjs",
     "posters": "node scripts/render-posters.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
@@ -34,6 +35,7 @@
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.1",
-    "axe-core": "4.14.0"
+    "axe-core": "4.14.0",
+    "vitest": "5.1.2"
   }
 }
