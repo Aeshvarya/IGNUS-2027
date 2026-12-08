@@ -33,6 +33,7 @@ body.is-shift .h2 { font-family: var(--f-pop); text-transform: uppercase; letter
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: .8em 1.5em; font-family: var(--f-pop); font-size: var(--t-s); text-transform: uppercase; letter-spacing: .04em;
   text-decoration: none; border: 3px solid var(--ink); cursor: pointer; transition: transform .15s ease, box-shadow .15s ease;
 }
+.btn[hidden] { display: none !important; }
 .btn-primary { background: var(--acid); color: var(--ink); box-shadow: 5px 5px 0 var(--accent); }
 .btn-primary:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--accent); }
 .btn-primary:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--accent); }
