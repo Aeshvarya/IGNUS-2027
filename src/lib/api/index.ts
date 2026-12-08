@@ -57,15 +57,12 @@ export function passHref(pass?: { id?: string; url?: string | null }): string | 
 /* TEMPORARY: the old page-facing calls, mapped onto the real API so the current pages keep building
  * and working until they move to the functions above (accounts-pages PR). Do not use in new code. */
 import { errorMessage as toMessage } from './errors';
-import { login as apiLogin, register as apiRegister, createProfile as apiCreateProfile, getProfile as apiGetProfile, googleLoginHref, toCreateProfileBody } from './accounts';
+import { login as apiLogin, register as apiRegister, createProfile as apiCreateProfile, getProfile as apiGetProfile, toCreateProfileBody } from './accounts';
 import { deregister as apiDeregister } from './events';
 import { loadUser as apiLoadUser } from './session';
 
 export type SubmitResult = { ok: true; data?: unknown } | { ok: false; error: string };
 export type AccountAction = 'login' | 'signup' | 'profile';
-
-/** @deprecated Use googleLoginHref(). */
-export const googleAuthHref = googleLoginHref;
 
 /** @deprecated Use login(), register() or createProfile(). */
 export async function submitAccount(action: AccountAction, body: Record<string, unknown> | FormData): Promise<SubmitResult> {

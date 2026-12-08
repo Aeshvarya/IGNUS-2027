@@ -9,6 +9,7 @@ import { mountGeneric } from './pages/generic.js';
 import { mountMotion, mountCountdowns, initCursor } from './motion.js';
 import { initTransitions } from './transition.js';
 import { sound } from '../audio/sound.js';
+import { initAccountUI } from './account.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -181,6 +182,7 @@ export function boot() {
 
   bindGlobalUI();
   bindWorldPicking();
+  initAccountUI();
   applyRootState();
   mountPage();
 
