@@ -28,8 +28,16 @@ type Options = {
   body?: unknown;
   /** Send the session cookies (account traffic, personalised reads, protected calls). */
   session?: boolean;
+  /** The backend sleeps when idle (Render) and a cold start can take most of a minute. */
   timeoutMs?: number;
+  /** Called once if no response has arrived after SLOW_MS: show a "waking up the servers" note. */
+  onSlow?: () => void;
 };
+
+/** After this long without a response, the backend is probably cold-starting. */
+export const SLOW_MS = 6000;
+/** What pages show while a cold start is in progress. */
+export const WAKING_MESSAGE = 'Waking up the IGNUS servers. The first load after a quiet spell can take up to a minute.';
 
 const STATUS_TEXT: Record<number, string> = {
   400: 'Some details need fixing. Check the form and try again.',
@@ -42,11 +50,12 @@ const STATUS_TEXT: Record<number, string> = {
 };
 
 export async function request<T>(path: string, opts: Options = {}): Promise<ApiResult<T>> {
-  const { method = 'GET', body, session = false, timeoutMs = 15000 } = opts;
+  const { method = 'GET', body, session = false, timeoutMs = 90000, onSlow } = opts;
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const slow = onSlow ? setTimeout(onSlow, SLOW_MS) : 0;
   let res: Response;
   try {
     res = await fetch(`${API_BASE}${path}`, {
@@ -60,6 +69,7 @@ export async function request<T>(path: string, opts: Options = {}): Promise<ApiR
     return { ok: false, status: 0, code: '', message: 'Could not reach the IGNUS servers. Check your connection and try again.' };
   } finally {
     clearTimeout(timer);
+    clearTimeout(slow);
   }
 
   if (res.status === 204) return { ok: true, status: 204, data: undefined as T };

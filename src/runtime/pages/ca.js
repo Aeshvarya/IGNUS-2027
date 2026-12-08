@@ -1,4 +1,4 @@
-import { request } from '../../lib/api/http';
+import { request, WAKING_MESSAGE } from '../../lib/api/http';
 
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const link = (href, text, cls = 'btn btn-primary') => { const a = el('a', cls, text); a.href = href; return a; };
@@ -57,7 +57,7 @@ export function mountCa() {
   }
 
   async function loadAccount() {
-    const u = await request('/api/accounts/user-details/', { session: true });
+    const u = await request('/api/accounts/user-details/', { session: true, onSlow: () => say(WAKING_MESSAGE) });
     if (gone) return;
     if (!u.ok) {
       if (u.status === 401 || u.status === 403) return say('Sign in to enrol as an ambassador with your IGNUS account.', link('/login/', 'Sign in'), link('/signup/', 'Create an account', 'btn btn-ghost'));
@@ -95,6 +95,7 @@ export function mountCa() {
     msg.textContent = 'Sending…';
     const r = await request('/api/accounts/ca-pre-register/', {
       method: 'POST',
+      onSlow: () => { if (!gone) msg.textContent = WAKING_MESSAGE; },
       body: {
         city: v.city.trim(), full_name: v.full_name.trim(), email: v.email.trim(), phone_number: v.phone_number,
         college: v.college.trim(), college_state: v.college_state, current_year: v.current_year,

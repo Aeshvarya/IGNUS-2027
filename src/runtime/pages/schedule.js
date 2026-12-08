@@ -1,4 +1,4 @@
-import { request } from '../../lib/api/http';
+import { request, WAKING_MESSAGE } from '../../lib/api/http';
 
 const TZ = 'Asia/Kolkata';
 const COLORS = ['var(--rani)', 'var(--saffron)', 'var(--acid)', 'var(--portal)', 'var(--jodhpur)'];
@@ -137,7 +137,7 @@ export function mountSchedule() {
   async function load() {
     root.setAttribute('aria-busy', 'true');
     showState('Loading the schedule…');
-    const res = await request('/events/schedule/');
+    const res = await request('/events/schedule/', { onSlow: () => { if (!gone) showState(WAKING_MESSAGE); } });
     if (gone) return;
     root.setAttribute('aria-busy', 'false');
     if (!res.ok) return showState(`Could not load the schedule. ${res.message}`, true);
