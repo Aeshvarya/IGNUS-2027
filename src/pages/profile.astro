@@ -1,26 +1,53 @@
 ---
+/**
+ * Player profile, step 2 of sign-up, and later the place to edit it.
+ * - New player (profile_complete false): POST api/accounts/user-profile/ → Ignus ID.
+ * - Returning player: prefilled from user-details + user-profile-details; PATCH api/accounts/update-profile/.
+ * Field limits mirror the API (it rejects bad fields without naming them). No ID uploads: the API has none.
+ * Logic: runtime/pages/profile.js.
+ */
 import Base from '../layouts/Base.astro';
 import AuthShell from '../components/AuthShell.astro';
+import { STATES, GENDERS, YEARS } from '../config/site';
 import '../styles/auth.css';
-const YEARS = ['1st year', '2nd year', '3rd year', '4th year', '5th year', 'Postgraduate', 'PhD', 'Other'];
 ---
 <Base page="profile" realm="ordinary" title="Your profile" description="Complete your IGNUS '27 player profile.">
   <AuthShell title="Player Profile" action="profile" step="Step 2 of 2">
-    <label class="field"><input type="tel" name="phone" placeholder=" " autocomplete="tel" inputmode="tel" required pattern="[+]?[0-9 ]{10,15}"><span>Phone No.</span><small class="field-err"></small></label>
-    <div class="two">
-      <label class="field"><select name="gender" required><option value="" selected disabled></option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select><span>Gender</span><small class="field-err"></small></label>
-      <label class="field"><select name="year" required><option value="" selected disabled></option>{YEARS.map((y) => <option>{y}</option>)}</select><span>Current Year</span><small class="field-err"></small></label>
+    <p class="auth-msg" data-profile-loading>Loading your profile…</p>
+    <p class="profile-id" data-profile-id hidden>Ignus ID <b data-profile-id-value></b></p>
+    <div class="profile-fields" data-profile-fields hidden>
+      <label class="field" data-edit-only hidden><input type="text" name="firstName" placeholder=" " autocomplete="given-name" maxlength="100" disabled><span>First name</span><small class="field-err"></small></label>
+      <label class="field"><input type="tel" name="phone" placeholder=" " autocomplete="tel-national" inputmode="numeric" required maxlength="10" pattern="[0-9]{10}" data-pattern-msg="Enter your 10-digit mobile number."><span>Phone No.</span><small class="field-err"></small></label>
+      <div class="two">
+        <label class="field"><input type="text" name="city" placeholder=" " autocomplete="address-level2" required maxlength="50"><span>City</span><small class="field-err"></small></label>
+        <label class="field"><select name="state" required><option value="" selected disabled></option>{STATES.map(([code, name]) => <option value={code}>{name}</option>)}</select><span>State</span><small class="field-err"></small></label>
+      </div>
+      <label class="field"><input type="text" name="college" placeholder=" " autocomplete="organization" required maxlength="128"><span>College</span><small class="field-err"></small></label>
+      <div class="two">
+        <label class="field"><select name="gender"><option value="" selected>Prefer not to say</option>{GENDERS.map(([code, label]) => <option value={code}>{label}</option>)}</select><span>Gender (optional)</span><small class="field-err"></small></label>
+        <label class="field" data-create-only><select name="year"><option value="" selected>—</option>{YEARS.map(([code, label]) => <option value={code}>{label}</option>)}</select><span>Current year (optional)</span><small class="field-err"></small></label>
+      </div>
+      <label class="field" data-create-only><input type="text" name="referralCode" placeholder=" " autocomplete="off" maxlength="12"><span>Referral code</span><em class="opt-tag">Optional</em><small class="field-err"></small></label>
+      <button class="auth-btn" type="submit">Save</button>
     </div>
-    <label class="field"><input type="text" name="college" placeholder=" " autocomplete="organization" required><span>College</span><small class="field-err"></small></label>
-    <label class="field"><input type="text" name="referralCode" placeholder=" " autocomplete="off"><span>Referral Code</span><em class="opt-tag">Optional</em></label>
-    <div>
-      <div class="field is-file"><span>Govt. ID</span><span class="file-name" data-file-name>No file chosen</span><label class="upload-btn">Upload<input type="file" name="govtId" accept="image/*,.pdf" required aria-label="Upload Govt. ID"></label></div>
-      <small class="field-err" data-err-for="govtId"></small>
-    </div>
-    <div>
-      <div class="field is-file"><span>College ID</span><span class="file-name" data-file-name>No file chosen</span><label class="upload-btn">Upload<input type="file" name="collegeId" accept="image/*,.pdf" required aria-label="Upload College ID"></label></div>
-      <small class="field-err" data-err-for="collegeId"></small>
-    </div>
-    <button class="auth-btn" type="submit">Save</button>
+    <Fragment slot="after">
+      <form class="profile-danger" data-delete-form hidden>
+        <h2>Delete account</h2>
+        <p>This removes your IGNUS account and signs you out. It cannot be undone. Type <b>DELETE</b> to confirm.</p>
+        <label class="field"><input type="text" name="confirm" placeholder=" " autocomplete="off" aria-label="Type DELETE to confirm"><span>Type DELETE</span></label>
+        <button class="auth-btn danger" type="submit">Delete my account</button>
+        <p class="auth-msg" data-delete-msg role="status" aria-live="polite" hidden></p>
+      </form>
+    </Fragment>
   </AuthShell>
 </Base>
+
+<style>
+  .profile-id { margin: 0 0 .4rem; font-family: var(--f-hud); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(255, 255, 255, .75); }
+  .profile-id b { color: var(--acid); letter-spacing: .04em; }
+  .profile-fields { display: grid; gap: inherit; }
+  .profile-danger { display: grid; gap: .7rem; margin-top: 1.6rem; padding-top: 1.2rem; border-top: 1px solid rgba(255, 255, 255, .2); }
+  .profile-danger h2 { margin: 0; font-family: var(--f-hud); font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: #ffb3cf; }
+  .profile-danger p { margin: 0; font-size: .9rem; line-height: 1.5; color: rgba(255, 255, 255, .8); }
+  .profile-danger .danger { background: #ff5f97; color: #12051f; }
+</style>

@@ -78,3 +78,6 @@
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 @media (max-width: 420px) { .two { grid-template-columns: 1fr; } }
 .field.is-file > .file-name { position: static; transform: none; flex: 1; padding-top: .1rem; font-family: inherit; font-size: .88rem; font-weight: 400; letter-spacing: 0; color: rgba(255, 255, 255, .75); pointer-events: none; }
+
+/* .field / .auth-msg / grids set display, which would beat the hidden attribute */
+.auth [hidden] { display: none !important; }

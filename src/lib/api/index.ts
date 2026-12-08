@@ -57,27 +57,11 @@ export function passHref(pass?: { id?: string; url?: string | null }): string | 
 /* TEMPORARY: the old page-facing calls, mapped onto the real API so the current pages keep building
  * and working until they move to the functions above (accounts-pages PR). Do not use in new code. */
 import { errorMessage as toMessage } from './errors';
-import { login as apiLogin, register as apiRegister, createProfile as apiCreateProfile, getProfile as apiGetProfile, toCreateProfileBody } from './accounts';
+import { getProfile as apiGetProfile } from './accounts';
 import { deregister as apiDeregister } from './events';
 import { loadUser as apiLoadUser } from './session';
 
 export type SubmitResult = { ok: true; data?: unknown } | { ok: false; error: string };
-export type AccountAction = 'login' | 'signup' | 'profile';
-
-/** @deprecated Use login(), register() or createProfile(). */
-export async function submitAccount(action: AccountAction, body: Record<string, unknown> | FormData): Promise<SubmitResult> {
-  const f: Record<string, string> = {};
-  const entries = body instanceof FormData ? [...body] : Object.entries(body);
-  for (const [k, v] of entries) if (typeof v === 'string') f[k] = v;
-  try {
-    const data = action === 'login' ? await apiLogin({ email: f.email ?? '', password: f.password ?? '' })
-      : action === 'signup' ? await apiRegister({ email: f.email ?? '', password: f.password ?? '', first_name: f.firstName ?? '', last_name: f.lastName ?? '' })
-      : await apiCreateProfile(toCreateProfileBody({ city: '', state: '', phone: '', college: '', ...f }));
-    return { ok: true, data };
-  } catch (e) {
-    return { ok: false, error: toMessage(e, action) };
-  }
-}
 
 export type Me = {
   firstName: string; lastName: string; igId: string; college?: string; avatar?: string;

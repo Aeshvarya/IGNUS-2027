@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { register, login, setUser, loadUser, hasSessionHint, errorMessage, ACCOUNTS_CLOSED_MESSAGE, hasBackend, submitAccount } from '../../lib/api';
+import { register, login, setUser, loadUser, hasSessionHint, errorMessage, ACCOUNTS_CLOSED_MESSAGE, hasBackend } from '../../lib/api';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const utf8Bytes = (s) => new TextEncoder().encode(s).length;
@@ -66,7 +66,7 @@ export function bindForm(form) {
   return { on, say, check, valid, busy, values, destroy: () => cleanups.forEach((f) => f()) };
 }
 
-/** Login and sign-up. The profile form still uses the old path until it gets its own module. */
+/** Login and sign-up (the profile page has its own module: profile.js). */
 export function mountAuth() {
   const form = document.querySelector('[data-auth-form]');
   if (!form) return () => {};
@@ -75,7 +75,7 @@ export function mountAuth() {
   let alive = true;
 
   // already signed in: skip the form
-  if (action !== 'profile' && hasSessionHint()) {
+  if (hasSessionHint()) {
     loadUser().then((u) => { if (alive && u) navigate(homeFor(u)); }).catch(() => {});
   }
 
@@ -84,13 +84,6 @@ export function mountAuth() {
     f.say('');
     if (!f.valid()) return;
     if (!hasBackend) { f.say(ACCOUNTS_CLOSED_MESSAGE); return; }
-    if (action === 'profile') { // temporary: replaced by runtime/pages/profile.js
-      f.busy(true);
-      const res = await submitAccount('profile', new FormData(form));
-      f.say(res.ok ? 'Profile saved.' : res.error, res.ok ? 'ok' : res.error === ACCOUNTS_CLOSED_MESSAGE ? '' : 'error');
-      f.busy(false);
-      return;
-    }
     const v = f.values();
     f.busy(true);
     try {
