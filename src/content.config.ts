@@ -1,32 +1,9 @@
 import { defineCollection } from 'astro:content';
-import { file, glob } from 'astro/loaders';
+import { file } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const avatar = z.enum(['performer', 'artist', 'competitor', 'strategist', 'spellcaster']);
 const hhmm = z.string().regex(/^\d{2}:\d{2}$/, 'Use 24h HH:MM, e.g. 18:30');
-
-/** One Markdown file per event in src/content/events/. The file name is the URL slug. */
-const events = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/events' }),
-  schema: z.object({
-    title: z.string(),
-    tagline: z.string(),
-    category: z.enum(['boss', 'side', 'workshop', 'discovery']),
-    genre: z.enum(['music', 'dance', 'drama', 'art', 'literary', 'quiz', 'gaming', 'fashion', 'film', 'comedy', 'mun', 'informal', 'workshop']),
-    avatars: z.array(avatar).min(1),
-    day: z.number().int().min(1).max(4),
-    start: hhmm,
-    end: hhmm.optional(),
-    venue: z.string(),
-    prize: z.string().optional(),
-    teamSize: z.string().optional(),
-    fee: z.string().optional(),
-    registerUrl: z.string().url().nullable().optional(),
-    rulebookUrl: z.string().url().nullable().optional(),
-    featured: z.boolean().default(false),
-    order: z.number().default(100),
-  }),
-});
 
 /** The Events page line-up: flagship, cultural clubs, informals, pronites and online (src/content/lineup.json). */
 const lineup = defineCollection({
@@ -113,4 +90,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { lineup, events, pronites, passes, sponsors, team, faq };
+export const collections = { lineup, pronites, passes, sponsors, team, faq };
