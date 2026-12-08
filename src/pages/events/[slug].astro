@@ -23,14 +23,14 @@ const sec = EVENT_SECTIONS.find((s) => s.id === d.section)!;
 const avatar = AVATARS[d.avatar];
 const walkIn = d.section === 'informal';
 const names = d.events.length ? d.events.map((e) => e.name) : [d.name];
-const live = names.map((n) => ({ design: n, live: liveEvent(n) })).filter((x) => x.live);
+const registrationEvents = names.map((name) => ({ name, live: liveEvent(name) }));
 const rulebook = rulebookHref();
 const more = all.filter((x) => x.id !== card.id && x.data.section === d.section && !x.data.href).slice(0, 4);
 const title = d.alias ? `${d.name} (${d.alias})` : d.name;
 ---
 <Base page="event" title={title} description={`${d.blurb} ${sec.title} at ${SITE.name}, ${SITE.college}.`}>
   <div class="page-scrim" aria-hidden="true"></div>
-  <article class="page ev-page" style={`--sec:${sec.color}; --c:${avatar.color}`} data-live-events={JSON.stringify(live.map((x) => x.live))}>
+  <article class="page ev-page" style={`--sec:${sec.color}; --c:${avatar.color}`}>
     <a class="back-link" href={`/events/#${sec.id}`}>← {sec.title} events</a>
     <header class="page-hero">
       <p class="sticker ev-sec-sticker">{sec.title}</p>
@@ -41,22 +41,24 @@ const title = d.alias ? `${d.name} (${d.alias})` : d.name;
 
     <div class="ev-detail">
       <div class="panel-ink">
-        {d.events.length > 0 ? (
-          <>
-            <h2 class="label">{d.events.length} events in {d.name}</h2>
-            <ul class="ev-page-list">
-              {d.events.map((e) => (
+        {d.events.length > 0
+          ? <h2 class="label">{d.events.length} events in {d.name}</h2>
+          : <p class="ev-page-note">Rules, rounds and judging for {d.name} are in the rulebook. Full details land here closer to the fest.</p>}
+        <ul class="ev-page-list">
+          {registrationEvents.map(({ name, live }) => {
+            const details = d.events.find((event) => event.name === name);
+            return (
                 <li>
-                  <b>{e.name}</b>
-                  {e.flagship && <span class="ev-page-flag">Flagship</span>}
-                  {e.teamSize && <span class="ev-page-team">{e.teamSize}</span>}
+                  <div class="ev-page-event-title">
+                    <b>{name}</b>
+                    {details?.flagship && <span class="ev-page-flag">Flagship</span>}
+                    {details?.teamSize && <span class="ev-page-team">{details.teamSize}</span>}
+                  </div>
+                  {!walkIn && <div class="event-registration" data-registration-controls data-registration-name={live?.live ?? ''} data-registration-category={live?.category ?? ''}></div>}
                 </li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p class="ev-page-note">Rules, rounds and judging for {d.name} are in the rulebook. Full details land here closer to the fest.</p>
-        )}
+            );
+          })}
+        </ul>
       </div>
       <aside class="panel-ink" aria-label="Event details">
         <dl class="facts">
@@ -66,11 +68,7 @@ const title = d.alias ? `${d.name} (${d.alias})` : d.name;
           <div><dt>For</dt><dd>{avatar.name}</dd></div>
         </dl>
         <div class="actions">
-          {walkIn
-            ? <p class="ev-page-note">No registration needed. Just turn up.</p>
-            : d.registerUrl
-              ? <a class="btn btn-primary" href={d.registerUrl}>Register</a>
-              : <span class="btn btn-primary" aria-disabled="true" data-register-pending>Registration opens soon</span>}
+          {walkIn && <p class="ev-page-note">No registration needed. Just turn up.</p>}
           {rulebook && <a class="btn btn-ghost" href={rulebook} target="_blank" rel="noopener">Rulebook</a>}
         </div>
       </aside>

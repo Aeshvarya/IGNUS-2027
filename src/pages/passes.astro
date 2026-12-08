@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Footer from '../components/Footer.astro';
-import { passHref } from '../lib/api';
 import '../styles/pages.css';
 
 const passes = (await getCollection('passes')).sort((a, b) => a.data.order - b.data.order);
@@ -30,38 +29,85 @@ const usedMarks = [...new Set(passes.map((p) => p.data.mark).filter((m): m is st
   <div class="page-scrim" aria-hidden="true"></div>
   <div class="page">
     <PageHero kicker="Entry tokens" sticker="s-saffron" title="Choose your pass" lede="Three tiers, each in a Gold or Silver lane. Gold and Silver differ only in the entry lane you use at the gate." />
+    <div class="pass-live-state" data-pass-state role="status" aria-live="polite">Loading published passes…</div>
+    <button class="btn btn-ghost" type="button" data-pass-retry hidden>Retry</button>
     {groups.map((g) => (
-      <section class:list={['pass-tier', `pt-${g.id}`]} aria-labelledby={`tier-${g.id}`}>
+      <section class:list={['pass-tier', `pt-${g.id}`]} aria-labelledby={`tier-${g.id}`} data-pass-tier={g.id} hidden>
         <div class="pass-tier-head">
           <h2 id={`tier-${g.id}`}>{g.name}</h2>
           {g.who && <p>{g.who}</p>}
         </div>
         <ul class="pass-grid" data-stagger>
           {g.items.map((p) => {
-            const href = passHref({ id: p.id, url: p.data.url });
             const lane = p.data.lane;
             return (
-              <li class:list={['pass', p.data.highlight && 'is-hl', lane && `lane-${lane}`]}>
+              <li class:list={['pass', p.data.highlight && 'is-hl', lane && `lane-${lane}`]} data-pass-card data-pass-name={p.data.name} data-pass-design-tier={p.data.tier ?? ''} data-pass-design-lane={lane ?? ''} hidden>
                 {lane
                   ? <p class="lane-band"><b>{LANES[lane]}</b><span>{p.data.blurb}</span></p>
                   : p.data.highlight ? <p class="sticker s-rani">Most picked</p> : <span class="label">Pass</span>}
-                <h3>{p.data.name}</h3>
-                <span class="price">{p.data.price}{noteFor(p.data.mark) && <sup>{p.data.mark}</sup>}<small>+ GST</small></span>
-                <div>
+                <h3 data-pass-live-name>{p.data.name}</h3>
+                <span class="price" data-pass-price>Live price loads here</span>
+                <div data-pass-description>
                   {!lane && <p class="label" style="margin:0 0 .8rem">{p.data.blurb}</p>}
                   <ul>{p.data.perks.map((perk) => <li>{perk}</li>)}</ul>
                 </div>
-                {href ? <a class="btn btn-primary" href={href}>Get {p.data.name}</a> : <span class="btn btn-primary" aria-disabled="true">On sale soon</span>}
+                <button class="btn btn-primary" type="button" data-pass-choose disabled>Loading availability…</button>
               </li>
             );
           })}
         </ul>
       </section>
     ))}
-    <div class="pass-note">
+    <section class="pass-tier pt-other" data-pass-extra hidden aria-labelledby="extra-passes-title">
+      <div class="pass-tier-head"><h2 id="extra-passes-title">More live passes</h2><p>These catalogue entries do not match one of the designed tiers.</p></div>
+      <ul class="pass-grid" data-pass-extra-list></ul>
+    </section>
+    <section class="pass-tier pt-other" data-flagship-section hidden aria-labelledby="flagship-passes-title">
+      <div class="pass-tier-head"><h2 id="flagship-passes-title">Flagship event passes</h2><p>Availability comes from the live catalogue. These listings do not have a checkout action yet.</p></div>
+      <ul class="pass-grid" data-flagship-passes></ul>
+      <p class="pass-live-state" data-flagship-state role="status" aria-live="polite"></p>
+      <button class="btn btn-ghost" type="button" data-flagship-retry hidden>Retry</button>
+    </section>
+    <div class="pass-note" data-pass-note hidden>
       <p class="label">All prices exclude GST, which is added at payment.</p>
       {usedMarks.map((m) => <p class="label"><sup>{m}</sup> {FOOTNOTES[m]}</p>)}
     </div>
   </div>
+  <dialog class="pass-checkout panel-ink" data-pass-checkout aria-labelledby="pass-checkout-title">
+    <button class="ev-pop-close" type="button" data-checkout-close aria-label="Close checkout">Esc</button>
+    <h2 class="section-title" id="pass-checkout-title">Start checkout</h2>
+    <p data-checkout-pass-name></p>
+    <fieldset data-checkout-modes>
+      <legend class="label">Choose what you need</legend>
+      <label><input type="radio" name="checkout-mode" value="pass" checked> Buy this pass</label>
+      <label><input type="radio" name="checkout-mode" value="upgrade"> Upgrade an existing pass</label>
+      <label><input type="radio" name="checkout-mode" value="contingent"> Buy for a contingent</label>
+    </fieldset>
+    <label class="field" data-contingent-members hidden>
+      <textarea name="members" rows="4" maxlength="12000" placeholder=" " data-contingent-input></textarea>
+      <span>Participant registration codes (one per line)</span>
+      <small>Enter 2–500 distinct codes, up to 20 characters each. Include your own code if needed.</small>
+    </label>
+    <div class="actions">
+      <button class="btn btn-primary" type="button" data-checkout-start>Continue</button>
+      <button class="btn btn-ghost" type="button" data-checkout-coupon-toggle>Check a coupon</button>
+    </div>
+    <div data-checkout-coupon hidden>
+      <label class="field"><input type="text" name="coupon" placeholder=" " maxlength="100" data-coupon-input><span>Coupon code</span></label>
+      <button class="btn btn-ghost" type="button" data-coupon-check>Check code</button>
+      <p role="status" aria-live="polite" data-coupon-state></p>
+    </div>
+    <p role="status" aria-live="polite" data-checkout-state></p>
+    <dl data-checkout-summary hidden>
+      <div><dt>Payment type</dt><dd data-checkout-type></dd></div>
+      <div><dt>Entity ID</dt><dd data-checkout-entity></dd></div>
+      <div><dt>Amount due</dt><dd data-checkout-amount></dd></div>
+      <div><dt>Expires</dt><dd data-checkout-expiry></dd></div>
+      <div><dt>Payment reference</dt><dd data-checkout-reference></dd></div>
+    </dl>
+    <a class="btn btn-primary" data-checkout-redirect hidden target="_blank" rel="noopener">Open payment provider</a>
+    <p data-checkout-pending hidden>Payment is pending until the backend confirms it. Returning from the payment provider does not mark it as paid.</p>
+    <a href="/login/" data-checkout-login hidden>Sign in to continue</a>
+  </dialog>
   <Footer />
 </Base>
