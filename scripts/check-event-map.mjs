@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 
 const args = process.argv.slice(2);
 const write = args.includes('--write');
-const base = (args.find((a) => !a.startsWith('--')) || 'https://ignus27.onrender.com').replace(/\/$/, '');
+const base = (args.find((a) => !a.startsWith('--')) || 'https://ignus27-ymbc.onrender.com').replace(/\/$/, '');
 const FILE = new URL('../src/config/event-map.json', import.meta.url);
 const map = JSON.parse(readFileSync(FILE, 'utf8'));
 
