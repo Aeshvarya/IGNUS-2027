@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - name: Build (also validates every content file)
         run: npm run build
+      - name: Unit tests (API client)
+        run: npm test
       - name: Performance budget
         run: npm run budget
       - name: Install Chromium for the smoke test

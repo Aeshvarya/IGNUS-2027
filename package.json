@@ -19,6 +19,7 @@
     "budget": "node scripts/check-budget.mjs",
     "posters": "node scripts/render-posters.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "test": "vitest run",
     "events:check": "node scripts/check-event-map.mjs"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
   },
   "devDependencies": {
     "@gltf-transform/cli": "4.5.1",
-    "axe-core": "4.14.0"
+    "axe-core": "4.14.0",
+    "vitest": "5.1.2"
   }
 }
