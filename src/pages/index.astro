@@ -2,38 +2,66 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Countdown from '../components/Countdown.astro';
-import { SITE, AVATARS, AVATAR_KEYS } from '../config/site';
+import { SITE, AVATARS, AVATAR_KEYS, PRAKRITI } from '../config/site';
 import { registerHref } from '../lib/api';
 import '../styles/home.css';
+import '../styles/avatar-art.css';
+import '../styles/prakriti.css';
 
 const reg = registerHref();
+
+// Fest dates for the hero, from SITE.dates: "18 – 21 Feb 2027" (months/years only repeat when they differ).
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { ...o, timeZone: SITE.timezone });
+const startD = new Date(SITE.dates.start);
+const endD = new Date(SITE.dates.end);
+const sameYear = fmt(startD, { year: 'numeric' }) === fmt(endD, { year: 'numeric' });
+const sameMonth = sameYear && fmt(startD, { month: 'short' }) === fmt(endD, { month: 'short' });
+const festStart = {
+  iso: fmt(startD, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'),
+  label: fmt(startD, sameMonth ? { day: 'numeric' } : sameYear ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' }),
+};
+const festEnd = {
+  iso: fmt(endD, { year: 'numeric', month: '2-digit', day: '2-digit' }).split('/').reverse().join('-'),
+  label: fmt(endD, { day: 'numeric', month: 'short', year: 'numeric' }),
+};
 const pronites = (await getCollection('pronites')).sort((a, b) => a.data.night - b.data.night);
-const QUESTS = [
-  { q: -1, title: 'Cross the berm', text: 'The main quest. Step inside the magic circle. Everything after is the story.', tag: 'Main', href: null },
-  { q: 0, title: 'Boss encounters', text: 'Headline events. Big crowds, big stages, one shot at it.', tag: 'Events', href: '/events/?category=boss' },
-  { q: 1, title: 'Side quests', text: 'Competitions across music, dance, art, quizzing and more. Pick them up anywhere on the map.', tag: 'Competitions', href: '/events/?category=side' },
-  { q: 2, title: 'Level arenas', text: 'Courtyards, lecture halls and plazas, rebuilt as arenas for four days.', tag: 'Venues', href: '/schedule/' },
-  { q: 3, title: 'Rare discoveries', text: 'Installations placed around campus. Find them all to finish the map.', tag: 'Installations', href: '/events/?category=discovery' },
-  { q: -1, title: 'The storyline', text: 'The walk between venues, painted, lit and full of encounters.', tag: 'The walk', href: '/schedule/' },
+// About-us numbers (from the IGNUS team). Icons are 24×24 stroke paths.
+const ABOUT_STATS = [
+  { value: '200+', label: 'Colleges', icon: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>' },
+  { value: '200k+', label: 'Eyeballs', icon: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' },
+  { value: '30+', label: 'Govt. orgs', icon: '<path d="M3 21h18M4 10h16M12 3l8 4H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>' },
+  { value: '80k+', label: 'Footfalls', icon: '<path d="M7 3c1.7 0 2.5 2 2.5 4.5S8.5 13 7 13 4.5 10 4.5 7.5 5.3 3 7 3zM5 15.5h4V18a2 2 0 0 1-4 0z"/><path d="M17 7c1.7 0 2.5 2 2.5 4.5S18.5 17 17 17s-2.5-3-2.5-5.5S15.3 7 17 7zM15 19.5h4V20a2 2 0 0 1-4 0z"/>' },
+  { value: '75+', label: 'Corporates', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>' },
+  { value: '50+', label: 'Events', icon: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>' },
 ];
+
 ---
 <Base page="home" realm="ordinary">
   <link slot="head" rel="preload" as="image" href="/logos/wordmark-date.svg" type="image/svg+xml" fetchpriority="high">
 
   <section class="hero" id="hero">
     <h1 class="wordmark"><img src="/logos/wordmark-date.svg" alt="IGNUS 2027" width="1721" height="677" fetchpriority="high"></h1>
-    <p class="subline"><span class="isekai">{SITE.theme}</span><span class="hi" lang="hi">{SITE.themeHi}</span></p>
-    <p class="eyebrow">{SITE.college} · Annual fest</p>
-    <a class="cue" href="#theme"><span>Scroll to cross the berm</span><i aria-hidden="true"></i></a>
+    <p class="fest-line">
+      <span class="fest-where">{SITE.college} · Annual fest</span>
+      <span class="fest-dates"><time datetime={festStart.iso}>{festStart.label}</time> – <time datetime={festEnd.iso}>{festEnd.label}</time></span>
+    </p>
+    <a class="cue" href="#theme"><span>Scroll to step through the portal</span><i aria-hidden="true"></i></a>
   </section>
 
-  <section class="theme" id="theme">
-    <div class="panel scrim">
-      <p class="kicker">Prologue</p>
-      <h2 class="h2">For four days, academic gravity switches off.</h2>
-      <p class="lede">IGNUS turns the IIT Jodhpur campus into a magic circle. Its outer berms become the threshold. Step across and the walk to a venue becomes a quest. A courtyard becomes an arena. A lecture hall becomes a stage.</p>
-      <p class="lede">The buildings stay where they are. What changes is the reality inside them.</p>
-      <p class="def"><b>magic circle (n.)</b><span>In game design, the boundary that sets a space and a time apart from everyday life. Inside it, a new set of rules applies.</span></p>
+  <section class="theme" id="theme" aria-labelledby="about-title">
+    <div class="about-card">
+      <p class="kicker">About us</p>
+      <h2 class="h2" id="about-title">About IGNUS</h2>
+      <p class="lede">IGNUS, the much-anticipated annual socio-cultural fest of IIT Jodhpur, is back with greater energy and grandeur than ever before. A celebration of art, culture, and pluralism, IGNUS brings together the brightest creative and intellectual minds from across the country. It serves as a vibrant stage where talent meets passion: a space to express, perform, and showcase extraordinary creativity through the spirit of art and culture.</p>
+      <ul class="about-stats" data-stagger>
+        {ABOUT_STATS.map((st) => (
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" set:html={st.icon} />
+            <b>{st.value}</b>
+            <span>{st.label}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   </section>
 
@@ -41,10 +69,7 @@ const QUESTS = [
     <div class="rift-sticky">
       <div class="rift-before only-threshold">
         <p class="hud-line">Approaching the rift · <span id="riftSync">0%</span></p>
-        <blockquote class="coleridge">
-          <p>“That willing suspension of disbelief for the moment, which constitutes poetic faith.”</p>
-          <cite>S. T. Coleridge · Biographia Literaria · 1817</cite>
-        </blockquote>
+        <p class="rift-line">Reality is optional beyond this point.</p>
         <p class="hud-line">Keep scrolling to cross</p>
       </div>
       <div class="rift-after only-shift">
@@ -56,6 +81,17 @@ const QUESTS = [
   </section>
 
   <section class="avatars" id="avatars">
+    <!-- the picked avatar is summoned here (runtime/avatar-art.js) -->
+    <div class="summon art" data-art aria-live="polite">
+      <div class="art-frame">
+        <span class="art-ring" aria-hidden="true"></span>
+        <span class="art-burst" aria-hidden="true"></span>
+        <img data-art-img alt="" width="460" height="340" decoding="async">
+        <img data-art-img alt="" width="460" height="340" decoding="async">
+        <p class="art-empty"><b aria-hidden="true">?</b><span>Pick a class to summon your avatar</span></p>
+      </div>
+      <p class="art-plate"><i aria-hidden="true"></i><b data-art-name></b><span data-art-line></span></p>
+    </div>
     <div class="card">
       <p class="sticker s-rani">Character select</p>
       <h2 class="h2">Choose your avatar</h2>
@@ -76,19 +112,21 @@ const QUESTS = [
     </div>
   </section>
 
-  <section class="quests" id="quests">
-    <div class="card">
-      <p class="sticker s-cyan">Quest log</p>
-      <h2 class="h2">Ignus, read as a game</h2>
-      <ul class="quest-list">
-        {QUESTS.map((q) => (
-          <li class="quest" data-q={q.q}>
-            <span class="q-mark" aria-hidden="true"></span>
-            <div><h3>{q.href ? <a href={q.href}>{q.title}</a> : q.title}</h3><p>{q.text}</p></div>
-            <span class="q-tag">{q.tag}</span>
-          </li>
-        ))}
+  <section class="prakriti-home" id="prakriti" aria-labelledby="prakriti-title">
+    <div class="card pk-card">
+      <p class="sticker pk-sticker">Initiative</p>
+      <h2 class="h2" id="prakriti-title">Prakriti</h2>
+      <p class="pk-slogan" lang="hi-Latn">{PRAKRITI.slogan}</p>
+      <p class="lede">{PRAKRITI.intro}</p>
+      <ul class="pk-mini">
+        {PRAKRITI.achievements.slice(0, 3).map((a) => <li><b>{a.value}</b><span>{a.label}</span></li>)}
       </ul>
+      <a class="btn btn-primary pk-more" href="/prakriti/">View more <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="pk-emblem" aria-hidden="true">
+      <span class="pk-ring"></span>
+      <span class="pk-leaf l1"></span><span class="pk-leaf l2"></span><span class="pk-leaf l3"></span>
+      <img src="/prakriti/logo.webp" alt="" width="502" height="502" loading="lazy" decoding="async">
     </div>
   </section>
 

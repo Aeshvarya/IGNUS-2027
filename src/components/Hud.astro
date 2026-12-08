@@ -3,12 +3,15 @@ import { NAV, MENU } from '../config/site';
 import { registerHref } from '../lib/api';
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// the longest matching link is the current one (so /events/igmun/ marks IGMUN, not Events)
+const matches = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.split('#')[0]) && !href.includes('#'));
+const best = [...NAV, ...MENU].filter((n) => matches(n.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+const isCurrent = (href: string) => href === best;
 const reg = registerHref();
 ---
 <header class="hud-top">
   <a class="brand" href="/" aria-label="IGNUS home">
-    <img src="/logos/wordmark-mono.svg" alt="IGNUS" width="1566" height="553">
+    <img class="brand-mark" src="/logos/mascot-mark.svg" alt="IGNUS" width="643" height="834">
   </a>
   <nav class="hud-nav" aria-label="Main">
     {NAV.map((n) => (

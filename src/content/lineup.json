@@ -1,0 +1,433 @@
+[
+ {
+  "id": "nrityansh",
+  "section": "flagship",
+  "name": "Nrityansh",
+  "blurb": "The flagship dance showdown. Crews take the main stage for the biggest crowd of the fest.",
+  "avatar": "performer",
+  "order": 1,
+  "alias": "Dance",
+  "registerUrl": null
+ },
+ {
+  "id": "aayaam",
+  "section": "flagship",
+  "name": "Aayaam",
+  "blurb": "The flagship street play. Theatre with a message, played right in the middle of the crowd.",
+  "avatar": "performer",
+  "order": 2,
+  "alias": "Street play",
+  "registerUrl": null
+ },
+ {
+  "id": "antarang",
+  "section": "flagship",
+  "name": "Antarang",
+  "blurb": "The flagship fashion show. A theme, a runway and one night to own it.",
+  "avatar": "artist",
+  "order": 3,
+  "alias": "Fashion show",
+  "registerUrl": null
+ },
+ {
+  "id": "clash-of-bands",
+  "section": "flagship",
+  "name": "Clash of Bands",
+  "blurb": "The flagship band battle. Bands go head to head for the loudest cheer of IGNUS.",
+  "avatar": "performer",
+  "order": 4,
+  "alias": "Band competition",
+  "registerUrl": null
+ },
+ {
+  "id": "igmun",
+  "section": "flagship",
+  "name": "IGMUN",
+  "blurb": "IGNUS Model United Nations: committees, crises and resolutions. It has its own page.",
+  "avatar": "strategist",
+  "order": 5,
+  "alias": "Model United Nations",
+  "href": "/events/igmun/",
+  "registerUrl": null
+ },
+ {
+  "id": "dance",
+  "section": "cultural",
+  "name": "Dance",
+  "blurb": "Solo, duet or a full-on battle: every way to move.",
+  "avatar": "performer",
+  "order": 6,
+  "events": [
+   {
+    "name": "Nrityansh",
+    "flagship": true
+   },
+   {
+    "name": "Solo Dance"
+   },
+   {
+    "name": "Duet Dance"
+   },
+   {
+    "name": "Street Battle"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "music",
+  "section": "cultural",
+  "name": "Music",
+  "blurb": "Voices, bands, bars and decks.",
+  "avatar": "performer",
+  "order": 7,
+  "events": [
+   {
+    "name": "Clash of Bands",
+    "flagship": true
+   },
+   {
+    "name": "Solo Singing"
+   },
+   {
+    "name": "Pair on Stage"
+   },
+   {
+    "name": "Rap Battle"
+   },
+   {
+    "name": "DJ Battle"
+   },
+   {
+    "name": "Lollapalooza"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "drama",
+  "section": "cultural",
+  "name": "Drama",
+  "blurb": "Stage, street and silence: the acting arena.",
+  "avatar": "performer",
+  "order": 8,
+  "events": [
+   {
+    "name": "Aayaam",
+    "flagship": true
+   },
+   {
+    "name": "Stage Play"
+   },
+   {
+    "name": "Mono Act"
+   },
+   {
+    "name": "Mime"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "fine-arts",
+  "section": "cultural",
+  "name": "Fine Arts",
+  "blurb": "Paint the campus, literally.",
+  "avatar": "artist",
+  "order": 9,
+  "events": [
+   {
+    "name": "Face Painting"
+   },
+   {
+    "name": "T-Shirt Painting"
+   },
+   {
+    "name": "Charcoal Painting"
+   },
+   {
+    "name": "Graffiti Walls"
+   },
+   {
+    "name": "Doodling"
+   },
+   {
+    "name": "Rapido"
+   },
+   {
+    "name": "Digital Art"
+   },
+   {
+    "name": "Photoshop Battle"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "literature",
+  "section": "cultural",
+  "name": "Literature",
+  "blurb": "Words as weapons: write, speak, debate, pun.",
+  "avatar": "strategist",
+  "order": 10,
+  "events": [
+   {
+    "name": "Creative Writing"
+   },
+   {
+    "name": "Slam Poetry (English)"
+   },
+   {
+    "name": "Slam Poetry (Hindi/Urdu)"
+   },
+   {
+    "name": "3v3 Debate"
+   },
+   {
+    "name": "JAM"
+   },
+   {
+    "name": "Pun Wars"
+   },
+   {
+    "name": "Stand-up Comedy"
+   },
+   {
+    "name": "Scrabble"
+   },
+   {
+    "name": "Cryptic Crossword"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "quizzes",
+  "section": "cultural",
+  "name": "Quizzes",
+  "blurb": "Buzzers ready. General knowledge to Bollywood.",
+  "avatar": "strategist",
+  "order": 11,
+  "events": [
+   {
+    "name": "General Quiz"
+   },
+   {
+    "name": "TLC Quiz"
+   },
+   {
+    "name": "Meme Quiz"
+   },
+   {
+    "name": "Bollywood Quiz"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "digital-media",
+  "section": "cultural",
+  "name": "Digital Media",
+  "blurb": "Films, frames and screens.",
+  "avatar": "spellcaster",
+  "order": 12,
+  "events": [
+   {
+    "name": "Short Film Making"
+   },
+   {
+    "name": "Ignigy"
+   },
+   {
+    "name": "Digital Arena"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "fashion-lifestyle",
+  "section": "cultural",
+  "name": "Fashion & Lifestyle",
+  "blurb": "Style, costume and the crown of the fest.",
+  "avatar": "artist",
+  "order": 13,
+  "events": [
+   {
+    "name": "Antarang",
+    "flagship": true
+   },
+   {
+    "name": "Mr. & Ms. IGNUS"
+   },
+   {
+    "name": "Cosplay"
+   },
+   {
+    "name": "Costume Design"
+   }
+  ],
+  "registerUrl": null
+ },
+ {
+  "id": "prom-night",
+  "section": "informal",
+  "name": "Prom Night",
+  "blurb": "Dress up and dance the night away.",
+  "avatar": "performer",
+  "order": 14,
+  "registerUrl": null
+ },
+ {
+  "id": "customised-t-shirt",
+  "section": "informal",
+  "name": "Customised T-Shirt",
+  "blurb": "Design a T-shirt and take it home.",
+  "avatar": "artist",
+  "order": 15,
+  "registerUrl": null
+ },
+ {
+  "id": "caricature",
+  "section": "informal",
+  "name": "Caricature",
+  "blurb": "Get sketched in minutes.",
+  "avatar": "artist",
+  "order": 16,
+  "registerUrl": null
+ },
+ {
+  "id": "bonfire-movie-night",
+  "section": "informal",
+  "name": "Bonfire & Movie Night",
+  "blurb": "A fire, a big screen and the whole campus.",
+  "avatar": "spellcaster",
+  "order": 17,
+  "registerUrl": null
+ },
+ {
+  "id": "pottery",
+  "section": "informal",
+  "name": "Pottery",
+  "blurb": "Get your hands on the wheel.",
+  "avatar": "artist",
+  "order": 18,
+  "venue": "Informal Ground",
+  "date": "Every day",
+  "registerUrl": null
+ },
+ {
+  "id": "tarot-card",
+  "section": "informal",
+  "name": "Tarot Card Reading",
+  "blurb": "Find out what the Shift has in store for you.",
+  "avatar": "spellcaster",
+  "order": 19,
+  "registerUrl": null
+ },
+ {
+  "id": "karaoke",
+  "section": "informal",
+  "name": "Karaoke",
+  "blurb": "Grab the mic. No judges.",
+  "avatar": "performer",
+  "order": 20,
+  "registerUrl": null
+ },
+ {
+  "id": "dance-workshop",
+  "section": "informal",
+  "name": "Dance Workshop",
+  "blurb": "Learn a routine in one session.",
+  "avatar": "performer",
+  "order": 21,
+  "registerUrl": null
+ },
+ {
+  "id": "food-eating",
+  "section": "informal",
+  "name": "Food Eating Competition",
+  "blurb": "Fastest plate wins.",
+  "avatar": "competitor",
+  "order": 22,
+  "registerUrl": null
+ },
+ {
+  "id": "open-mic",
+  "section": "informal",
+  "name": "Open Mic (Kavi Sammelan)",
+  "blurb": "Poetry and stories, in any language.",
+  "avatar": "strategist",
+  "order": 23,
+  "registerUrl": null
+ },
+ {
+  "id": "pronites",
+  "section": "pronite",
+  "name": "Pronites",
+  "blurb": "The nights of IGNUS. Artists reveal soon.",
+  "avatar": "performer",
+  "order": 24,
+  "href": "/pronites/",
+  "registerUrl": null
+ },
+ {
+  "id": "dubsmash",
+  "section": "online",
+  "name": "Dubsmash",
+  "blurb": "Lip-sync your best scene.",
+  "avatar": "performer",
+  "order": 25,
+  "venue": "Online",
+  "registerUrl": null
+ },
+ {
+  "id": "meme-making",
+  "section": "online",
+  "name": "Meme Making",
+  "blurb": "Make the internet laugh.",
+  "avatar": "competitor",
+  "order": 26,
+  "venue": "Online",
+  "registerUrl": null
+ },
+ {
+  "id": "reel-making",
+  "section": "online",
+  "name": "Reel Making",
+  "blurb": "Thirty seconds to stop the scroll.",
+  "avatar": "spellcaster",
+  "order": 27,
+  "venue": "Online",
+  "registerUrl": null
+ },
+ {
+  "id": "flash-drama",
+  "section": "online",
+  "name": "Flash Drama",
+  "blurb": "A full story in a minute of film.",
+  "avatar": "performer",
+  "order": 28,
+  "venue": "Online",
+  "registerUrl": null
+ },
+ {
+  "id": "photostory",
+  "section": "online",
+  "name": "Photostory",
+  "blurb": "Tell a story in a series of photos.",
+  "avatar": "artist",
+  "order": 29,
+  "venue": "Online",
+  "registerUrl": null
+ },
+ {
+  "id": "theme-photography",
+  "section": "online",
+  "name": "Theme Photography",
+  "blurb": "One theme, one shot.",
+  "avatar": "artist",
+  "order": 30,
+  "venue": "Online",
+  "registerUrl": null
+ }
+]

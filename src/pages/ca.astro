@@ -1,0 +1,74 @@
+---
+/**
+ * Campus Ambassador programme (MENU → Campus Ambassador). Three separate actions, per the API handoff:
+ * public interest (POST /api/accounts/ca-pre-register/), enrolment for a signed-in, completed non-IITJ
+ * profile (POST /api/accounts/ca-register/), and the CA's referral count (GET /api/accounts/ca/referrals/).
+ * Wiring: src/runtime/pages/ca.js.
+ */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Footer from '../components/Footer.astro';
+import { STATES } from '../config/states';
+import '../styles/pages.css';
+import '../styles/auth.css';
+
+const DUTIES = [
+  { title: 'Represent', text: 'Be the face of IGNUS in your college.' },
+  { title: 'Publicise', text: 'Spread the word on Instagram, WhatsApp and every group you are in.' },
+  { title: 'Organise', text: 'Run events and activities that get your campus talking.' },
+  { title: 'Promote', text: 'Put IGNUS on posters, banners and emails around campus.' },
+];
+---
+<Base page="ca" title="Campus Ambassador" description="Become an IGNUS '27 Campus Ambassador: represent IGNUS at your college, build your team and earn rewards.">
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page">
+    <PageHero kicker="Ambassador program" sticker="s-cyan" title="Campus Ambassador" lede="IGNUS looks for leaders on every campus: people who can run a team, start a buzz and get things done. As an ambassador you gain hands-on experience in management, marketing and leadership, and you carry IGNUS to your college.">
+      <a class="btn btn-primary ca-go" href="#ca-apply">Apply as an ambassador</a>
+    </PageHero>
+    <section aria-labelledby="ca-duties">
+      <h2 class="label" id="ca-duties">Your responsibilities</h2>
+      <ol class="ca-duties" data-stagger>
+        {DUTIES.map((d, i) => (
+          <li class="panel-ink"><span class="ca-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><b>{d.title}</b><p>{d.text}</p></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="ca-apply" id="ca-apply" aria-labelledby="ca-apply-title">
+      <h2 class="section-title" id="ca-apply-title">Join the programme</h2>
+      <div class="ca-cols">
+        <div class="panel-ink ca-card" data-ca-account aria-live="polite">
+          <h3 class="label">Have an IGNUS account?</h3>
+          <p class="ca-text" data-ca-account-text>Checking whether you are signed in…</p>
+          <div class="actions" data-ca-account-actions></div>
+        </div>
+
+        <form class="panel-ink ca-card ca-form" data-ca-interest novalidate>
+          <h3 class="label">Not signed up yet? Register your interest</h3>
+          <label class="field"><input type="text" name="full_name" placeholder=" " autocomplete="name" maxlength="50" required><span>Full name</span><small class="field-err"></small></label>
+          <label class="field"><input type="email" name="email" placeholder=" " autocomplete="email" required><span>Email</span><small class="field-err"></small></label>
+          <label class="field"><input type="tel" name="phone_number" placeholder=" " autocomplete="tel-national" inputmode="numeric" maxlength="10" required><span>Phone (10 digits)</span><small class="field-err"></small></label>
+          <label class="field"><input type="text" name="college" placeholder=" " autocomplete="organization" maxlength="100" required><span>College</span><small class="field-err"></small></label>
+          <label class="field"><input type="text" name="city" placeholder=" " autocomplete="address-level2" maxlength="50" required><span>City</span><small class="field-err"></small></label>
+          <label class="field">
+            <select name="college_state" required>
+              <option value="" selected disabled>Choose a state</option>
+              {STATES.map(([code, name]) => <option value={code}>{name}</option>)}
+            </select>
+            <span>College state</span><small class="field-err"></small>
+          </label>
+          <label class="field">
+            <select name="current_year" required>
+              <option value="" selected disabled>Choose a year</option>
+              {[1, 2, 3, 4, 5, 6].map((y) => <option value={String(y)}>Year {y}</option>)}
+            </select>
+            <span>Year of study</span><small class="field-err"></small>
+          </label>
+          <p class="ca-msg" data-ca-msg role="status"></p>
+          <button class="btn btn-primary" type="submit">Send my interest</button>
+        </form>
+      </div>
+    </section>
+  </div>
+  <Footer />
+</Base>

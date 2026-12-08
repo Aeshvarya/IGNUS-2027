@@ -19,7 +19,19 @@ export const hasBackend = API_BASE_URL.length > 0;
 const LINKS = {
   register: env.PUBLIC_REGISTER_URL || '',
   passes: env.PUBLIC_PASSES_URL || '',
+  rulebook: env.PUBLIC_RULEBOOK_URL || '',
+  ca: env.PUBLIC_CA_URL || '',
 };
+
+/** The IGNUS '27 rulebook (PDF or Drive link). null = "Rulebook releases soon". */
+export function rulebookHref(): string | null {
+  return LINKS.rulebook || null;
+}
+
+/** Campus Ambassador sign-up. null = "Applications open soon". */
+export function caHref(): string | null {
+  return LINKS.ca || null;
+}
 
 export type Registrable = { slug?: string; registerUrl?: string | null };
 
@@ -97,5 +109,51 @@ export async function submitAccount(action: AccountAction, body: Record<string, 
     return { ok: true, data };
   } catch {
     return { ok: false, error: 'Could not reach the IGNUS servers. Check your connection and try again.' };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Player dashboard (page /me): the signed-in player's pass and registered events.
+ *
+ * Backend contract (cookies sent):
+ *   GET    {API}/me                   → 200 Me | 401 when signed out
+ *   DELETE {API}/me/events/:id        → 200 | 4xx { message }   (withdraw from an event)
+ * Pass names, prices, lanes and perks come from src/content/passes.json, matched by pass.id.
+ * Until PUBLIC_API_BASE_URL is set, /me shows the signed-out state; /me/?demo shows sample data.
+ */
+export type MeEvent = {
+  id: string; name: string; club: string;
+  day: number; time: string; venue: string;
+  /** Initials of teammates (the player first). null or missing = solo. */
+  team?: string[] | null;
+  /** Teammates still to join. */
+  need?: number;
+  status: 'confirmed' | 'captain' | 'waiting';
+};
+export type MePass = { id: string; code: string; paidOn?: string; /** URL (https: or data:) of the entry QR image. */ qr?: string };
+export type Me = {
+  firstName: string; lastName: string; igId: string; college?: string;
+  /** Class key (performer, artist, ...). Falls back to the class picked on this device. */
+  avatar?: string;
+  pass: MePass | null;
+  events: MeEvent[];
+};
+
+/** The signed-in player, or null (no backend, signed out, or the request failed). */
+export async function getMe(): Promise<Me | null> {
+  if (!hasBackend) return null;
+  try { return await api<Me>('/me', { credentials: 'include' }); } catch { return null; }
+}
+
+/** Withdraw from a registered event. */
+export async function withdrawEvent(id: string): Promise<SubmitResult> {
+  if (!hasBackend) return { ok: false, error: ACCOUNTS_CLOSED_MESSAGE };
+  try {
+    const res = await fetch(`${API_BASE_URL}/me/events/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include', headers: { Accept: 'application/json' } });
+    const data = await res.json().catch(() => null);
+    if (!res.ok) return { ok: false, error: (data && typeof data.message === 'string' && data.message) || `Could not withdraw (${res.status}).` };
+    return { ok: true, data };
+  } catch {
+    return { ok: false, error: 'Could not reach the IGNUS servers. Try again.' };
   }
 }

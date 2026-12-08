@@ -1,11 +1,12 @@
 import { AVATARS } from '../../config/site';
 import { state, setAvatar, avatarName } from '../state.js';
+import { mountAvatarArt } from '../avatar-art.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
 /**
  * Home page controller: maps scroll to the story position u (0 … 6) and keeps the
- * HUD, realm flip, avatar picker and quest highlights in sync with it.
+ * HUD, realm flip and avatar picker in sync with it.
  * Ported from the handoff's measure / scrollToU / updateUI.
  */
 export function mountHome(app) {
@@ -22,7 +23,7 @@ export function mountHome(app) {
     const top = (el) => el.getBoundingClientRect().top + scrollY;
     const mid = (el) => top(el) + el.offsetHeight / 2 - vh / 2;
     const rift = $('#rift');
-    const a = [0, mid($('#theme')), top(rift), top(rift) + (rift.offsetHeight - vh) / 2, mid($('#avatars')), mid($('#quests')), maxS];
+    const a = [0, mid($('#theme')), top(rift), top(rift) + (rift.offsetHeight - vh) / 2, mid($('#avatars')), mid($('#prakriti')), maxS];
     for (let i = 1; i < a.length; i++) a[i] = Math.max(a[i], a[i - 1] + 1);
     anchors = a;
   }
@@ -68,9 +69,10 @@ export function mountHome(app) {
   }
 
   /* ---------- avatar picker ---------- */
-  if (state.avatar) { const el = document.getElementById('av-' + state.avatar); if (el) el.checked = true; }
+  const art = mountAvatarArt(document.querySelector('.summon[data-art]'));
+  if (state.avatar) { const el = document.getElementById('av-' + state.avatar); if (el) el.checked = true; art.show(state.avatar, { animate: false }); }
   document.querySelectorAll('input[name="avatar"]').forEach((inp) => {
-    on(inp, 'change', () => { if (AVATARS[inp.value]) { setAvatar(inp.value, { animate: true }); app.blip(990); lastLine = ''; } });
+    on(inp, 'change', () => { if (AVATARS[inp.value]) { setAvatar(inp.value, { animate: true }); art.show(inp.value); app.blip(990); lastLine = ''; } });
     const label = inp.closest('.avatar');
     on(label, 'mouseenter', () => state.world?.hoverAvatar(inp.value));
     on(label, 'mouseleave', () => state.world?.hoverAvatar(null));
@@ -78,19 +80,11 @@ export function mountHome(app) {
     on(inp, 'blur', () => state.world?.hoverAvatar(null));
   });
 
-  /* ---------- quests ↔ world markers ---------- */
-  document.querySelectorAll('.quest').forEach((li) => {
-    on(li, 'mouseenter', () => state.world?.highlight(+li.dataset.q));
-    on(li, 'mouseleave', () => state.world?.highlight(-1));
-    on(li, 'focusin', () => state.world?.highlight(+li.dataset.q));
-    on(li, 'focusout', () => state.world?.highlight(-1));
-  });
-
   on($('#backBtn'), 'click', () => app.scrollTo(0));
 
   return {
     targetU: () => scrollToU(scrollY),
     frame,
-    destroy() { clearTimeout(joltTimer); cleanups.forEach((f) => f()); state.world?.highlight(-1); state.world?.hoverAvatar(null); body.classList.remove('just-shifted'); },
+    destroy() { clearTimeout(joltTimer); art.destroy(); cleanups.forEach((f) => f()); state.world?.hoverAvatar(null); body.classList.remove('just-shifted'); },
   };
 }
