@@ -23,31 +23,31 @@
       "card": "clash-of-bands",
       "live": "Clash of Bands",
       "category": "flagship",
-      "confirmed": false
+      "confirmed": true
     },
     "Solo Dance": {
       "card": "dance",
-      "live": "Solo Dance",
+      "live": "Dance Solo",
       "category": "dance",
-      "confirmed": false
+      "confirmed": true
     },
     "Duet Dance": {
       "card": "dance",
-      "live": "Duet Dance",
+      "live": "Dance Duet",
       "category": "dance",
-      "confirmed": false
+      "confirmed": true
     },
     "Street Battle": {
       "card": "dance",
       "live": "Street Battle",
       "category": "dance",
-      "confirmed": false
+      "confirmed": true
     },
     "Solo Singing": {
       "card": "music",
-      "live": "Solo Singing",
+      "live": "Music Solo",
       "category": "music",
-      "confirmed": false
+      "confirmed": true
     },
     "Pair on Stage": {
       "card": "music",
@@ -57,9 +57,9 @@
     },
     "Rap Battle": {
       "card": "music",
-      "live": "Rap Battle",
+      "live": "Rap",
       "category": "music",
-      "confirmed": false
+      "confirmed": true
     },
     "DJ Battle": {
       "card": "music",
@@ -77,37 +77,37 @@
       "card": "drama",
       "live": "Stage Play",
       "category": "drama",
-      "confirmed": false
+      "confirmed": true
     },
     "Mono Act": {
       "card": "drama",
-      "live": "Mono Act",
+      "live": "Mono Acting",
       "category": "drama",
-      "confirmed": false
+      "confirmed": true
     },
     "Mime": {
       "card": "drama",
       "live": "Mime",
       "category": "drama",
-      "confirmed": false
+      "confirmed": true
     },
     "Face Painting": {
       "card": "fine-arts",
       "live": "Face Painting",
       "category": "art",
-      "confirmed": false
+      "confirmed": true
     },
     "T-Shirt Painting": {
       "card": "fine-arts",
       "live": "T-Shirt Painting",
       "category": "art",
-      "confirmed": false
+      "confirmed": true
     },
     "Charcoal Painting": {
       "card": "fine-arts",
       "live": "Charcoal Painting",
       "category": "art",
-      "confirmed": false
+      "confirmed": true
     },
     "Graffiti Walls": {
       "card": "fine-arts",
@@ -119,13 +119,13 @@
       "card": "fine-arts",
       "live": "Doodling",
       "category": "art",
-      "confirmed": false
+      "confirmed": true
     },
     "Rapido": {
       "card": "fine-arts",
       "live": "Rapido",
-      "category": "art",
-      "confirmed": false
+      "category": "digital-art",
+      "confirmed": true
     },
     "Digital Art": {
       "card": "fine-arts",
@@ -137,7 +137,7 @@
       "card": "fine-arts",
       "live": "Photoshop Battle",
       "category": "digital-art",
-      "confirmed": false
+      "confirmed": true
     },
     "Creative Writing": {
       "card": "literature",
@@ -147,15 +147,15 @@
     },
     "Slam Poetry (English)": {
       "card": "literature",
-      "live": "Slam Poetry (English)",
+      "live": "Slam Poetry - Hindi or English",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true
     },
     "Slam Poetry (Hindi/Urdu)": {
       "card": "literature",
-      "live": "Slam Poetry (Hindi/Urdu)",
+      "live": "Slam Poetry - Hindi or English",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true
     },
     "3v3 Debate": {
       "card": "literature",
@@ -167,25 +167,25 @@
       "card": "literature",
       "live": "JAM",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true
     },
     "Pun Wars": {
       "card": "literature",
-      "live": "Pun Wars",
+      "live": "Pun",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true
     },
     "Stand-up Comedy": {
       "card": "literature",
-      "live": "Stand-up Comedy",
+      "live": "Standup Comedy",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true
     },
     "Scrabble": {
       "card": "literature",
       "live": "Scrabble",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true
     },
     "Cryptic Crossword": {
       "card": "literature",
@@ -197,31 +197,31 @@
       "card": "quizzes",
       "live": "General Quiz",
       "category": "quiz",
-      "confirmed": false
+      "confirmed": true
     },
     "TLC Quiz": {
       "card": "quizzes",
       "live": "TLC Quiz",
       "category": "quiz",
-      "confirmed": false
+      "confirmed": true
     },
     "Meme Quiz": {
       "card": "quizzes",
       "live": "Meme Quiz",
       "category": "quiz",
-      "confirmed": false
+      "confirmed": true
     },
     "Bollywood Quiz": {
       "card": "quizzes",
       "live": "Bollywood Quiz",
       "category": "quiz",
-      "confirmed": false
+      "confirmed": true
     },
     "Short Film Making": {
       "card": "digital-media",
       "live": "Short Film Making",
       "category": "film",
-      "confirmed": false
+      "confirmed": true
     },
     "Ignigy": {
       "card": "digital-media",
@@ -237,9 +237,9 @@
     },
     "Mr. & Ms. IGNUS": {
       "card": "fashion-lifestyle",
-      "live": "Mr. & Ms. IGNUS",
+      "live": "Mr. and Miss. Ignus",
       "category": "lifestyle",
-      "confirmed": false
+      "confirmed": true
     },
     "Cosplay": {
       "card": "fashion-lifestyle",
@@ -249,9 +249,9 @@
     },
     "Costume Design": {
       "card": "fashion-lifestyle",
-      "live": "Costume Design",
+      "live": "Costume Designing",
       "category": "lifestyle",
-      "confirmed": false
+      "confirmed": true
     }
   }
 }
