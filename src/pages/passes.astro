@@ -4,6 +4,8 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Footer from '../components/Footer.astro';
 import '../styles/pages.css';
+import { EXTRA_CHECKOUTS_OPEN } from '../config/site';
+const soon = EXTRA_CHECKOUTS_OPEN ? '' : ' (opens soon)';
 
 const passes = (await getCollection('passes')).sort((a, b) => a.data.order - b.data.order);
 
@@ -80,8 +82,8 @@ const usedMarks = [...new Set(passes.map((p) => p.data.mark).filter((m): m is st
     <fieldset data-checkout-modes>
       <legend class="label">Choose what you need</legend>
       <label><input type="radio" name="checkout-mode" value="pass" checked> Buy this pass</label>
-      <label><input type="radio" name="checkout-mode" value="upgrade"> Upgrade an existing pass</label>
-      <label><input type="radio" name="checkout-mode" value="contingent"> Buy for a contingent</label>
+      <label><input type="radio" name="checkout-mode" value="upgrade" disabled={!EXTRA_CHECKOUTS_OPEN}> Upgrade an existing pass{soon}</label>
+      <label><input type="radio" name="checkout-mode" value="contingent" disabled={!EXTRA_CHECKOUTS_OPEN}> Buy for a contingent{soon}</label>
     </fieldset>
     <label class="field" data-contingent-members hidden>
       <textarea name="members" rows="4" maxlength="12000" placeholder=" " data-contingent-input></textarea>

@@ -119,3 +119,16 @@ export const AVATARS = {
 } as const;
 export type AvatarKey = keyof typeof AVATARS;
 export const AVATAR_KEYS = Object.keys(AVATARS) as AvatarKey[];
+
+/**
+ * IIT Jodhpur ERP payment page. Checkout uses it when the backend's checkout start returns an empty
+ * redirect_url (the case on staging). The participant signs in there, picks the payment type and enters the
+ * entity ID shown in the checkout dialog. Override per environment with PUBLIC_ERP_URL.
+ */
+export const ERP_CHECKOUT_URL: string = import.meta.env.PUBLIC_ERP_URL || 'https://stage-erponline.iitj.ac.in/exapp/auth/signup.htm?module_id=17';
+
+/**
+ * Upgrade, contingent and team payments are wired to the ERP flow but not yet tested end to end, so their buttons
+ * stay disabled. Set to true once they have been checked against the backend.
+ */
+export const EXTRA_CHECKOUTS_OPEN = false;
