@@ -63,6 +63,7 @@ export const MENU: NavItem[] = [
   { href: '/sponsors/', label: 'Sponsors', short: 'Allies' },
   { href: '/team/', label: 'Team', short: 'Game masters' },
   { href: '/faq/', label: 'FAQ & Contact', short: 'Help desk' },
+  { href: '/me/', label: 'My profile', short: 'Pass and events' },
   { href: '/login/', label: 'Log in', short: 'Player account' },
 ];
 

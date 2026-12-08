@@ -3,7 +3,7 @@ import { submitAccount, ACCOUNTS_CLOSED_MESSAGE } from '../../lib/api';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE = 5 * 1024 * 1024;
-const NEXT = { signup: '/profile/', login: '/', profile: '/events/' };
+const NEXT = { signup: '/profile/', login: '/me/', profile: '/me/' };
 const DONE = { signup: 'Account created. Next: your player profile.', login: 'Welcome back, player.', profile: 'Profile saved. You are in the circle.' };
 
 /** Login / sign-up / profile forms: inline validation, then submit through the backend seam. */

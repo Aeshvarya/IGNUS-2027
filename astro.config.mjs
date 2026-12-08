@@ -17,7 +17,7 @@ export default defineConfig({
     format: 'directory',
     inlineStylesheets: 'auto',
   },
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [sitemap({ filter: (page) => !page.includes('/404') && !page.includes('/me/') })],
   // Static pages are tiny: prefetch on hover so navigation (and the camera flight) starts instantly.
   prefetch: {
     prefetchAll: true,

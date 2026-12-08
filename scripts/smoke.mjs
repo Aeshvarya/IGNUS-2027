@@ -14,7 +14,7 @@ const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = process.argv[2] || 'http://localhost:4321';
 const events = readdirSync('src/content/events').filter((f) => f.endsWith('.md')).map((f) => `/events/${f.replace(/\.md$/, '')}/`);
-const PAGES = ['/', '/events/', events[0], '/schedule/', '/pronites/', '/passes/', '/prakriti/', '/ca/', '/sponsors/', '/team/', '/faq/', '/login/', '/signup/', '/profile/'];
+const PAGES = ['/', '/events/', events[0], '/schedule/', '/pronites/', '/passes/', '/prakriti/', '/ca/', '/sponsors/', '/team/', '/faq/', '/login/', '/signup/', '/profile/', '/me/'];
 const problems = [];
 
 const browser = await chromium.launch();

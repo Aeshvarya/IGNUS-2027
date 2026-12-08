@@ -1,0 +1,127 @@
+---
+/**
+ * Player dashboard, shown after registration and on sign-in: your class and character, your pass
+ * (3D, flips to the entry QR) and the events you registered for, by fest day, with picks for your class.
+ * Data: GET {API}/me (see src/lib/api). No backend → signed-out state; /me/?demo → sample data.
+ * Rendering: runtime/pages/me.js, from the JSON blocks below.
+ */
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { AVATARS, AVATAR_KEYS, EVENT_SECTIONS, SITE } from '../config/site';
+import { DAYS, dayLabel } from '../lib/dates';
+import { registerHref } from '../lib/api';
+import '../styles/pages.css';
+import '../styles/avatar-art.css';
+import '../styles/me.css';
+
+const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const lineup = await getCollection('lineup');
+const passes = await getCollection('passes');
+const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { ...o, timeZone: SITE.timezone });
+const festDates = `${fmt(new Date(SITE.dates.start), { day: 'numeric' })} – ${fmt(new Date(SITE.dates.end), { day: 'numeric', month: 'short', year: 'numeric' })}`;
+
+// what me.js needs: pass details by id, day labels, and a pool of events to recommend per class
+const DATA = {
+  festDates,
+  college: SITE.college,
+  days: Object.fromEntries(DAYS.map((d) => [d, `Day ${d} · ${dayLabel(d)}`])),
+  passes: Object.fromEntries(passes.map((p) => [p.id, { name: p.data.name, price: p.data.price, lane: p.data.lane ?? 'gold', tier: p.data.tier ?? '', perks: p.data.perks }])),
+  pool: lineup.filter((it) => !it.data.href && it.data.section !== 'pronite').flatMap((it) => {
+    const club = it.data.section === 'cultural' ? it.data.name : EVENT_SECTIONS.find((s) => s.id === it.data.section)!.title;
+    const list = it.data.events.length ? it.data.events.filter((e) => !e.flagship).map((e) => ({ id: slug(e.name), name: e.name })) : [{ id: it.id, name: it.data.name }];
+    return list.map((e) => ({
+      ...e, club, avatar: it.data.avatar, blurb: it.data.blurb,
+      walkIn: it.data.section === 'informal',
+      register: it.data.section === 'informal' ? null : registerHref({ slug: e.id, registerUrl: it.data.events.length ? null : it.data.registerUrl }),
+    }));
+  }),
+  colors: Object.fromEntries(AVATAR_KEYS.map((k) => [k, AVATARS[k].color])),
+};
+const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
+---
+<Base page="me" title="Your profile" description="Your IGNUS '27 player profile: your pass, your entry QR and the events you registered for.">
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page me-page" data-me-root>
+
+    <p class="me-loading" data-me-loading>Loading your save…</p>
+
+    <!-- signed out / no account yet -->
+    <section class="me-out panel-ink" data-me-out hidden aria-labelledby="me-out-title">
+      <h1 class="page-title" id="me-out-title">Your profile</h1>
+      <p class="page-lede">Sign in to see your pass, your entry QR and every event you registered for.</p>
+      <p class="me-out-btns"><a class="btn btn-primary" href="/login/">Sign in</a><a class="btn btn-ghost" href="/signup/">Create your player</a></p>
+    </section>
+
+    <div class="me-dash" data-me-dash hidden>
+      <div class="me-hero">
+        <section class="me-player" aria-labelledby="me-name">
+          <p class="me-welcome" data-me-welcome>Welcome back</p>
+          <div class="me-art art" data-art>
+            <div class="art-frame">
+              <span class="art-ring" aria-hidden="true"></span><span class="art-burst" aria-hidden="true"></span>
+              <img data-art-img alt="" width="460" height="340" decoding="async"><img data-art-img alt="" width="460" height="340" decoding="async">
+            </div>
+            <span class="me-lvl" data-me-lvl>Level 01</span>
+          </div>
+          <h1 class="me-name" id="me-name" data-me-name></h1>
+          <p class="me-cls"><b data-me-cls></b> · <span data-me-cls-line></span></p>
+          <dl class="me-ids">
+            <div><dt>IGNUS ID</dt><dd data-me-id></dd></div>
+            <div><dt>College</dt><dd data-me-college></dd></div>
+            <div><dt>Events</dt><dd data-me-count></dd></div>
+          </dl>
+          <div class="me-switch" role="group" aria-label="Class">
+            <span>Class</span>
+            {AVATAR_KEYS.map((k) => <button type="button" data-me-class={k} aria-pressed="false" style={`--k:${AVATARS[k].color}`}>{AVATARS[k].name}</button>)}
+          </div>
+        </section>
+
+        <section class="me-passcol" aria-labelledby="me-pass-h">
+          <h2 class="me-h2" id="me-pass-h">Your pass</h2>
+          <div class="me-stage" data-me-pass-wrap>
+            <button class="me-pass" type="button" data-me-pass aria-pressed="false" aria-label="Your pass. Press to flip and show the entry QR code.">
+              <span class="me-face me-front" data-lane="gold">
+                <span class="mp-top"><img src="/logos/mascot-mark.svg" alt="" width="643" height="834"><span>IGNUS ’27 · Entry pass</span></span>
+                <span class="mp-mid"><span class="mp-tier" data-mp-tier></span><span class="mp-lane" data-mp-lane></span></span>
+                <span class="mp-bot"><span><b data-mp-name></b><small>{festDates} · {SITE.college}</small></span><span class="mp-paid">Paid</span></span>
+              </span>
+              <span class="me-face me-back">
+                <span class="mp-qr" data-mp-qr></span>
+                <span><b>Show at the gate</b><span class="mp-note" data-mp-note></span><code data-mp-code></code></span>
+              </span>
+            </button>
+          </div>
+          <p class="me-hint" data-me-hint>Tap the pass to flip it</p>
+          <dl class="me-facts" data-me-facts></dl>
+          <div class="me-nopass panel-ink" data-me-nopass hidden>
+            <b>No pass yet</b>
+            <p>Your pass gets you through the gate and into the events. Pick one to finish setting up.</p>
+            <a class="btn btn-primary" href="/passes/">Choose a pass</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="me-log" aria-labelledby="me-log-h">
+        <div class="me-log-head">
+          <div><h2 class="me-h2" id="me-log-h">Registered events</h2><p data-me-sum></p></div>
+          <div class="me-tabs" role="group" aria-label="Show">
+            <button type="button" data-me-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-me-filter="solo" aria-pressed="false">Solo</button>
+            <button type="button" data-me-filter="team" aria-pressed="false">Team</button>
+          </div>
+        </div>
+        <div class="me-days" data-me-days></div>
+      </section>
+
+      <section class="me-recs" aria-labelledby="me-recs-h">
+        <h2 class="me-h2" id="me-recs-h">Picked for <span data-me-recs-cls></span></h2>
+        <div class="me-rec-grid" data-me-recs></div>
+      </section>
+      <p class="me-demo label" data-me-demo hidden>Sample data (demo mode). Changes stay on this device. <button type="button" data-me-reset>Reset demo</button></p>
+    </div>
+  </div>
+  <div class="me-toast" data-me-toast role="status" aria-live="polite"></div>
+  <script type="application/json" is:inline data-me-data set:html={json(DATA)} />
+  <Footer />
+</Base>
