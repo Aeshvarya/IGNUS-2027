@@ -18,7 +18,8 @@
     "astro": "astro",
     "budget": "node scripts/check-budget.mjs",
     "posters": "node scripts/render-posters.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "events:check": "node scripts/check-event-map.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.4",
