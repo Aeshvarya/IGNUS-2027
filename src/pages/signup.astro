@@ -2,7 +2,7 @@
 /**
  * Sign-up as character creation: pick a class, fill in the form, and watch your player pass
  * build itself beside it. The form keeps the shared auth contract (data-auth-form, .field,
- * .field-err, [data-auth-msg]) so runtime/pages/auth.js validates and submits it unchanged.
+ * .field-err, [data-auth-msg]) so runtime/pages/auth.js validates and submits it (POST api/accounts/register/).
  * The class choice is not sent to the backend: it is the same avatar the home page sets.
  */
 import Base from '../layouts/Base.astro';
@@ -72,11 +72,11 @@ const first = AVATARS[AVATAR_KEYS[0]];
 
         <form class="auth-form quest-form" data-auth-form="signup" novalidate>
           <div class="two">
-            <label class="field"><input type="text" name="firstName" placeholder=" " autocomplete="given-name" required><span>First name</span><small class="field-err"></small></label>
-            <label class="field"><input type="text" name="lastName" placeholder=" " autocomplete="family-name" required><span>Last name</span><small class="field-err"></small></label>
+            <label class="field"><input type="text" name="firstName" placeholder=" " autocomplete="given-name" required maxlength="150"><span>First name</span><small class="field-err"></small></label>
+            <label class="field"><input type="text" name="lastName" placeholder=" " autocomplete="family-name" required maxlength="150"><span>Last name</span><small class="field-err"></small></label>
           </div>
           <label class="field"><input type="email" name="email" placeholder=" " autocomplete="email" required><span>Email</span><small class="field-err"></small></label>
-          <label class="field"><input type="password" name="password" placeholder=" " autocomplete="new-password" required minlength="8" data-strength><span>Password</span><small class="field-err"></small></label>
+          <label class="field"><input type="password" name="password" placeholder=" " autocomplete="new-password" required minlength="8" data-maxbytes="72" data-strength><span>Password</span><small class="field-err"></small></label>
           <div class="shield" aria-live="polite"><div class="shield-bar"><i data-shield-bar></i></div><span data-shield-label>Shield: none</span></div>
           <label class="field"><input type="password" name="confirmPassword" placeholder=" " autocomplete="new-password" required data-match="password"><span>Confirm password</span><small class="field-err"></small></label>
           <button class="btn btn-primary quest-go" type="submit">Enter the Shift <span aria-hidden="true">→</span></button>

@@ -1,8 +1,10 @@
 ---
 /**
  * Player dashboard, shown after registration and on sign-in: your class and character, your pass
- * (3D, flips to the entry QR) and the events you registered for, by fest day, with picks for your class.
- * Data: GET {API}/me (see src/lib/api). No backend → signed-out state; /me/?demo → sample data.
+ * (3D, flips to its back) and the events you registered for, by fest day, with picks for your class.
+ * Data: user-details + user-profile-details + the personalised category reads (see src/lib/api).
+ * Pass details the API does not send yet (tier, lane, stay, QR) show as placeholders, never sample values.
+ * No backend or signed out → signed-out state; /me/?demo → sample data, clearly labelled.
  * Rendering: runtime/pages/me.js, from the JSON blocks below.
  */
 import { getCollection } from 'astro:content';
@@ -40,7 +42,7 @@ const DATA = {
 };
 const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 ---
-<Base page="me" title="Your profile" description="Your IGNUS '27 player profile: your pass, your entry QR and the events you registered for.">
+<Base page="me" title="Your profile" description="Your IGNUS '27 player profile: your pass and the events you registered for.">
   <div class="page-scrim" aria-hidden="true"></div>
   <div class="page me-page" data-me-root>
 
@@ -49,7 +51,7 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
     <!-- signed out / no account yet -->
     <section class="me-out panel-ink" data-me-out hidden aria-labelledby="me-out-title">
       <h1 class="page-title" id="me-out-title">Your profile</h1>
-      <p class="page-lede">Sign in to see your pass, your entry QR and every event you registered for.</p>
+      <p class="page-lede">Sign in to see your pass and every event you registered for.</p>
       <p class="me-out-btns"><a class="btn btn-primary" href="/login/">Sign in</a><a class="btn btn-ghost" href="/signup/">Create your player</a></p>
     </section>
 
@@ -80,7 +82,7 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
         <section class="me-passcol" aria-labelledby="me-pass-h">
           <h2 class="me-h2" id="me-pass-h">Your pass</h2>
           <div class="me-stage" data-me-pass-wrap>
-            <button class="me-pass" type="button" data-me-pass aria-pressed="false" aria-label="Your pass. Press to flip and show the entry QR code.">
+            <button class="me-pass" type="button" data-me-pass aria-pressed="false" aria-describedby="me-hint">
               <span class="me-face me-front" data-lane="gold">
                 <span class="mp-top"><img src="/logos/mascot-mark.svg" alt="" width="643" height="834"><span>IGNUS ’27 · Entry pass</span></span>
                 <span class="mp-mid"><span class="mp-tier" data-mp-tier></span><span class="mp-lane" data-mp-lane></span></span>
@@ -92,12 +94,12 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
               </span>
             </button>
           </div>
-          <p class="me-hint" data-me-hint>Tap the pass to flip it</p>
+          <p class="me-hint" id="me-hint" data-me-hint>Tap the pass to flip it</p>
           <dl class="me-facts" data-me-facts></dl>
           <div class="me-nopass panel-ink" data-me-nopass hidden>
-            <b>No pass yet</b>
-            <p>Your pass gets you through the gate and into the events. Pick one to finish setting up.</p>
-            <a class="btn btn-primary" href="/passes/">Choose a pass</a>
+            <b data-me-nopass-title>No pass yet</b>
+            <p data-me-nopass-text>Your pass gets you through the gate and into the events. Pick one to finish setting up.</p>
+            <a class="btn btn-primary" href="/passes/" data-me-nopass-link>Choose a pass</a>
           </div>
         </section>
       </div>
@@ -111,6 +113,7 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
             <button type="button" data-me-filter="team" aria-pressed="false">Team</button>
           </div>
         </div>
+        <p class="me-failed" data-me-failed role="status" hidden><span data-me-failed-text></span> <button type="button" data-me-retry>Retry</button></p>
         <div class="me-days" data-me-days></div>
       </section>
 

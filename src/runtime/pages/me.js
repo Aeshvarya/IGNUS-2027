@@ -1,12 +1,19 @@
-import { AVATARS, AVATAR_KEYS } from '../../config/site';
+import { AVATARS, AVATAR_KEYS, EVENT_CATEGORY_REFS, SITE } from '../../config/site';
 import { state, setAvatar } from '../state.js';
 import { mountAvatarArt } from '../avatar-art.js';
-import { getMe, withdrawEvent } from '../../lib/api';
+import {
+  ApiError, hasBackend, loadUser, getProfile, getCategories, collectRegistered, getTeam, deregister,
+  savedTeamId, forgetTeamId, errorMessage,
+} from '../../lib/api';
 
 /**
- * Player dashboard (/me): loads the player from the backend (getMe), or sample data with ?demo,
- * then renders the character, the pass (3D, flips to the QR) and the registered events by day.
+ * Player dashboard (/me): loads the player from the API, or sample data with ?demo,
+ * then renders the character, the pass (3D, flips to its back) and the registered events by day.
  * Page data (pass details, day labels, the pool of events to recommend) comes from [data-me-data].
+ *
+ * Live data: user-details (name), user-profile-details (Ignus ID, college, amount_paid) and the
+ * personalised category reads (is_registered). The API has no pass tier, lane, stay or QR yet, so
+ * those show as placeholders; the sample QR is only ever drawn in demo mode.
  */
 const DEMO_KEY = 'ignus27-demo-me';
 const DEMO = {
@@ -21,6 +28,58 @@ const DEMO = {
   ],
 };
 
+const PENDING = 'Shown once confirmed';
+const initials = (name) => (name || '?').trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+const prettyRef = (ref) => ref.charAt(0).toUpperCase() + ref.slice(1).replace(/-/g, ' ');
+const istTime = (iso) => {
+  const d = iso ? new Date(iso) : null;
+  return d && !Number.isNaN(+d) ? d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: SITE.timezone }) : 'TBA';
+};
+
+/** A registered event from the API, in the row shape the dashboard renders. */
+async function toRow(e, igId) {
+  const row = {
+    id: e.name, apiName: e.name, name: e.name, club: e.category,
+    day: Number((e.day || '').match(/\d+/)?.[0]) || 0, time: istTime(e.start_time), venue: 'Venue TBA',
+    teamEvent: !!e.team_event, team: null, status: 'confirmed',
+  };
+  const teamId = e.team_event && igId ? savedTeamId(igId, e.name) : null;
+  if (teamId) {
+    try {
+      const t = await getTeam(teamId);
+      const people = [t.leader, ...t.members.filter((m) => m.id !== t.leader.id)];
+      row.team = people.map((m) => initials(m.name));
+      if (t.leader.id === igId) row.status = 'captain';
+    } catch { /* no team details: still shown as a team event */ }
+  }
+  return row;
+}
+
+/** Everything /me shows for the signed-in player; null when signed out. */
+async function loadLive() {
+  if (!hasBackend) return null;
+  const user = await loadUser({ force: true });
+  if (!user) return null;
+  let profile = null;
+  if (user.profile_complete) {
+    try { profile = await getProfile(); } catch (e) { if (!(e instanceof ApiError && e.status === 404)) throw e; }
+  }
+  const me = {
+    live: true, firstName: user.first_name, lastName: user.last_name,
+    igId: profile?.registration_code || '', college: profile?.college || '', avatar: null,
+    needsProfile: !profile, paid: !!profile?.amount_paid, pass: null, events: [], failed: [],
+  };
+  if (profile) await loadEvents(me);
+  return me;
+}
+
+async function loadEvents(me) {
+  const { events, failed } = collectRegistered(await getCategories(EVENT_CATEGORY_REFS));
+  me.events = await Promise.all(events.map((e) => toRow(e, me.igId)));
+  me.failed = failed;
+}
+
+const isTeam = (e) => (e.teamEvent != null ? e.teamEvent : !!(e.team && e.team.length));
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
 /** Sample-only stand-in for a QR (not scannable): a seeded grid with the three finder squares. */
@@ -76,7 +135,43 @@ export function mountMe() {
     renderRecs();
   }
 
+  function renderLivePass() {
+    const has = me.paid;
+    $('[data-me-pass-wrap]').hidden = !has;
+    $('[data-me-hint]').hidden = !has;
+    $('[data-me-facts]').hidden = !has;
+    $('[data-me-nopass]').hidden = has;
+    if (!has) {
+      const profile = me.needsProfile;
+      $('[data-me-nopass-title]').textContent = profile ? 'Finish your profile' : 'No pass yet';
+      $('[data-me-nopass-text]').textContent = profile
+        ? 'Add your phone, college and state to get your Ignus ID. Then pick a pass.'
+        : 'Your pass gets you through the gate and into the events. Pick one to finish setting up.';
+      const link = $('[data-me-nopass-link]');
+      link.textContent = profile ? 'Complete your profile' : 'Choose a pass';
+      link.href = profile ? '/profile/' : '/passes/';
+      return;
+    }
+    // paid: real facts (name, Ignus ID, paid); the rest is not in the API yet
+    $('.me-front').dataset.lane = '';
+    $('[data-mp-tier]').textContent = 'IGNUS ’27 pass';
+    $('[data-mp-lane]').textContent = 'Lane TBA';
+    $('[data-mp-name]').textContent = `${me.firstName} ${me.lastName}`;
+    $('[data-mp-code]').textContent = me.igId;
+    $('[data-mp-note]').textContent = 'Gate lane and entry times are shared before the fest.';
+    const qr = $('[data-mp-qr]');
+    qr.classList.add('is-pending');
+    qr.replaceChildren('Entry QR appears here closer to the fest');
+    const facts = [['Payment', 'Paid'], ['Pass tier', PENDING], ['Amount and date', PENDING], ['Entry lane', PENDING], ['Stay', PENDING]];
+    $('[data-me-facts]').replaceChildren(...facts.map(([t, d]) => {
+      const w = el('div');
+      w.append(el('dt', null, t), el('dd', d === PENDING ? 'is-pending' : null, d));
+      return w;
+    }));
+  }
+
   function renderPass() {
+    if (me.live) { renderLivePass(); return; }
     const p = me.pass && D.passes[me.pass.id];
     $('[data-me-pass-wrap]').hidden = !p;
     $('[data-me-hint]').hidden = !p;
@@ -105,19 +200,26 @@ export function mountMe() {
 
   function renderLog() {
     const evs = me.events;
-    const days = new Set(evs.map((e) => e.day)).size;
-    const teams = evs.filter((e) => e.team && e.team.length).length;
-    $('[data-me-sum]').textContent = evs.length ? `${evs.length} event${evs.length === 1 ? '' : 's'} across ${days} day${days === 1 ? '' : 's'} · ${teams} with a team` : 'No events yet. Pick a few below or browse the Events page.';
+    const days = new Set(evs.map((e) => e.day).filter(Boolean)).size;
+    const teams = evs.filter(isTeam).length;
+    const failed = me.failed || [];
+    $('[data-me-failed]').hidden = !failed.length;
+    $('[data-me-failed-text]').textContent = failed.length ? `Could not load ${failed.map(prettyRef).join(', ')}, so some registrations may be missing.` : '';
+    $('[data-me-sum]').textContent = evs.length
+      ? `${evs.length} event${evs.length === 1 ? '' : 's'}${days ? ` across ${days} day${days === 1 ? '' : 's'}` : ''} · ${teams} with a team`
+      : me.needsProfile ? 'Finish your profile to register for events.'
+      : failed.length ? 'Your events could not all be loaded.'
+      : 'No events yet. Pick a few below or browse the Events page.';
     $('[data-me-count]').textContent = `${evs.length} registered`;
     $('[data-me-lvl]').textContent = `Level ${String(Math.max(1, Math.ceil(evs.length / 2) + 1)).padStart(2, '0')}`;
-    const list = evs.filter((e) => filter === 'all' || (filter === 'team' ? e.team && e.team.length : !(e.team && e.team.length)));
+    const list = evs.filter((e) => filter === 'all' || (filter === 'team' ? isTeam(e) : !isTeam(e)));
     const box = $('[data-me-days]');
     if (!list.length) { box.replaceChildren(el('p', 'me-empty', evs.length ? `No ${filter} events.` : 'Your quest log is empty.')); return; }
     const byDay = new Map();
     list.slice().sort((a, b) => a.day - b.day || a.time.localeCompare(b.time)).forEach((e) => { if (!byDay.has(e.day)) byDay.set(e.day, []); byDay.get(e.day).push(e); });
     box.replaceChildren(...[...byDay].map(([d, items]) => {
       const wrap = el('div', 'me-day');
-      wrap.append(el('h3', null, D.days[d] || `Day ${d}`), ...items.map(row));
+      wrap.append(el('h3', null, D.days[d] || (d ? `Day ${d}` : 'Date to be announced')), ...items.map(row));
       return wrap;
     }));
   }
@@ -125,11 +227,11 @@ export function mountMe() {
   function row(e) {
     const a = el('article', `me-ev${added === e.id ? ' is-new' : ''}`);
     const t = el('time', null, e.time);
-    t.append(el('small', null, /online/i.test(e.venue) ? 'Deadline' : 'Reporting'));
+    t.append(el('small', null, e.time === 'TBA' ? 'Time' : /online/i.test(e.venue) ? 'Deadline' : 'Reporting'));
     const mid = el('div');
     mid.append(el('span', 'me-tag', e.club), el('h4', null, e.name));
     const meta = el('p', 'me-meta');
-    meta.append(el('span', null, e.venue), el('span', null, e.team && e.team.length ? 'Team event' : 'Solo'));
+    meta.append(el('span', null, e.venue), el('span', null, isTeam(e) ? 'Team event' : 'Solo'));
     mid.append(meta);
     if (e.team && e.team.length) {
       const tm = el('div', 'me-team');
@@ -171,8 +273,8 @@ export function mountMe() {
 
   function renderAll(animate) {
     $('[data-me-name]').textContent = `${me.firstName} ${me.lastName}`;
-    $('[data-me-welcome]').textContent = demo ? 'Registration complete · Profile created' : `Welcome back, ${me.firstName}`;
-    $('[data-me-id]').textContent = me.igId;
+    $('[data-me-welcome]').textContent = demo ? 'Demo mode · sample data' : `Welcome back, ${me.firstName}`;
+    $('[data-me-id]').textContent = me.igId || '—';
     $('[data-me-college]').textContent = me.college || '—';
     $('[data-me-demo]').hidden = !demo;
     showClass(animate);
@@ -200,12 +302,25 @@ export function mountMe() {
     const drop = t.closest('[data-me-drop]');
     if (drop) {
       const id = drop.dataset.meDrop;
-      if (confirmId !== id) { confirmId = id; added = null; renderLog(); return; }
       const e = me.events.find((x) => x.id === id);
-      if (!demo) { const r = await withdrawEvent(id); if (!r.ok) { toast(r.error); return; } }
+      if (confirmId !== id) {
+        confirmId = id; added = null; renderLog();
+        if (e?.status === 'captain') toast('You are the captain: withdrawing can remove your whole team.');
+        return;
+      }
+      if (!demo) {
+        drop.disabled = true;
+        try {
+          await deregister(e.apiName);
+          forgetTeamId(me.igId, e.apiName);
+        } catch (err) { drop.disabled = false; toast(errorMessage(err, 'withdraw')); return; }
+      }
       me.events = me.events.filter((x) => x.id !== id);
       confirmId = null; if (demo) saveDemo(); renderLog(); renderRecs(); toast(`Withdrew from ${e ? e.name : 'event'}`);
+      if (!demo) refreshEvents(); // read back what the server now has
       return;
+    }
+    if (t.closest('[data-me-retry]')) { refreshEvents(); return;
     }
     if (t.closest('[data-me-reset]')) { me = structuredClone(DEMO); setAvatar(DEMO.avatar); added = confirmId = null; saveDemo(); renderAll(true); toast('Demo reset'); }
   });
@@ -217,15 +332,38 @@ export function mountMe() {
     on(passBtn, 'pointerleave', () => { if (!passBtn.classList.contains('flip')) passBtn.style.transform = ''; });
   }
 
-  (async () => {
-    me = demo ? loadDemo() : await getMe();
+  async function refreshEvents() {
+    if (!me?.live || me.needsProfile) return;
+    const btn = $('[data-me-retry]');
+    btn.disabled = true;
+    try { await loadEvents(me); } catch (err) { toast(errorMessage(err, 'load')); }
+    btn.disabled = false;
+    if (alive) { renderLog(); renderRecs(); }
+  }
+
+  async function start() {
+    const loading = $('[data-me-loading]');
+    loading.hidden = false;
+    loading.textContent = 'Loading your save…';
+    try {
+      me = demo ? loadDemo() : await loadLive();
+    } catch (err) {
+      if (!alive) return;
+      loading.textContent = errorMessage(err, 'load');
+      const b = el('button', null, 'Try again');
+      b.type = 'button';
+      b.addEventListener('click', start, { once: true });
+      loading.append(b);
+      return;
+    }
     if (!alive) return;
-    $('[data-me-loading]').hidden = true;
+    loading.hidden = true;
     if (!me) { $('[data-me-out]').hidden = false; return; }
     if (me.avatar && AVATARS[me.avatar] && !state.avatar) setAvatar(me.avatar);
     $('[data-me-dash]').hidden = false;
     renderAll(true);
-  })();
+  }
+  start();
 
   return () => { alive = false; clearTimeout(toastT); art.destroy(); cleanups.forEach((fn) => fn()); };
 }

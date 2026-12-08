@@ -1,13 +1,14 @@
 ---
 import { NAV, MENU } from '../config/site';
-import { registerHref } from '../lib/api';
+import { registerHref, hasBackend } from '../lib/api';
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 // the longest matching link is the current one (so /events/igmun/ marks IGMUN, not Events)
 const matches = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.split('#')[0]) && !href.includes('#'));
 const best = [...NAV, ...MENU].filter((n) => matches(n.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 const isCurrent = (href: string) => href === best;
-const reg = registerHref();
+// With accounts live, "Register" starts sign-up (runtime/account.js turns it into "My profile" when signed in).
+const reg = hasBackend ? '/signup/' : registerHref() ?? '/signup/';
 ---
 <header class="hud-top">
   <a class="brand" href="/" aria-label="IGNUS home">
@@ -17,7 +18,7 @@ const reg = registerHref();
     {NAV.map((n) => (
       <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined}>{n.label}</a>
     ))}
-    <a class="nav-cta" href={reg ?? '/signup/'} data-register>Register</a>
+    <a class="nav-cta" href={reg} data-register>Register</a>
     <button class="menu-btn" type="button" data-menu-open aria-haspopup="dialog" aria-controls="pause"><i aria-hidden="true"></i><span>Menu</span></button>
   </nav>
 </header>
@@ -32,7 +33,7 @@ const reg = registerHref();
       <ul class="pause-list">
         {MENU.map((n, i) => (
           <li>
-            <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined} data-menu-link>
+            <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined} data-menu-link data-menu-login={n.href === '/login/' ? '' : undefined}>
               <span class="num">{String(i + 1).padStart(2, '0')}</span>
               <b>{n.label}</b>
               <small>{n.short}</small>

@@ -119,3 +119,51 @@ export const AVATARS = {
 } as const;
 export type AvatarKey = keyof typeof AVATARS;
 export const AVATAR_KEYS = Object.keys(AVATARS) as AvatarKey[];
+
+/** Event categories, read as a game (from the handoff's quest log). */
+export const CATEGORIES = {
+  boss: { label: 'Boss encounter', plural: 'Boss encounters', blurb: 'Headline events. Big crowds, big stages, one shot at it.' },
+  side: { label: 'Side quest', plural: 'Side quests', blurb: 'Competitions across music, dance, art, quizzing and more.' },
+  workshop: { label: 'Skill tree', plural: 'Skill trees', blurb: 'Workshops and masterclasses. Level up something new.' },
+  discovery: { label: 'Rare discovery', plural: 'Rare discoveries', blurb: 'Installations and informals placed around campus.' },
+} as const;
+export type CategoryKey = keyof typeof CATEGORIES;
+
+/** Sticker class and accent colour per category. */
+export const CATEGORY_STYLE: Record<CategoryKey, readonly [string, string]> = {
+  boss: ['s-rani', 'var(--rani)'],
+  side: ['', 'var(--acid)'],
+  workshop: ['s-cyan', 'var(--portal)'],
+  discovery: ['s-saffron', 'var(--saffron)'],
+};
+
+/* ------------------------------------------------------------------ */
+/* Account forms (values the IGNUS API accepts). */
+
+/**
+ * States as two-digit codes (Census of India numbering, which matches the API's examples:
+ * "08" Rajasthan, "22" Chhattisgarh). CONFIRM with the backend owner: on staging only "08" is
+ * enabled today; other codes return INVALID_STATE, which the form explains.
+ */
+export const STATES: readonly (readonly [code: string, name: string])[] = [
+  ['35', 'Andaman and Nicobar Islands'], ['28', 'Andhra Pradesh'], ['12', 'Arunachal Pradesh'], ['18', 'Assam'],
+  ['10', 'Bihar'], ['04', 'Chandigarh'], ['22', 'Chhattisgarh'], ['26', 'Dadra and Nagar Haveli and Daman and Diu'],
+  ['07', 'Delhi'], ['30', 'Goa'], ['24', 'Gujarat'], ['06', 'Haryana'], ['02', 'Himachal Pradesh'],
+  ['01', 'Jammu and Kashmir'], ['20', 'Jharkhand'], ['29', 'Karnataka'], ['32', 'Kerala'], ['37', 'Ladakh'],
+  ['31', 'Lakshadweep'], ['23', 'Madhya Pradesh'], ['27', 'Maharashtra'], ['14', 'Manipur'], ['17', 'Meghalaya'],
+  ['15', 'Mizoram'], ['13', 'Nagaland'], ['21', 'Odisha'], ['34', 'Puducherry'], ['03', 'Punjab'],
+  ['08', 'Rajasthan'], ['11', 'Sikkim'], ['33', 'Tamil Nadu'], ['36', 'Telangana'], ['16', 'Tripura'],
+  ['09', 'Uttar Pradesh'], ['05', 'Uttarakhand'], ['19', 'West Bengal'],
+];
+
+/** API gender codes. CONFIRM the label for "T" with the backend owner. */
+export const GENDERS: readonly (readonly [code: 'M' | 'F' | 'T', label: string])[] = [['F', 'Female'], ['M', 'Male'], ['T', 'Transgender']];
+
+/** current_year is "1"–"6". */
+export const YEARS: readonly (readonly [code: string, label: string])[] = [['1', '1st year'], ['2', '2nd year'], ['3', '3rd year'], ['4', '4th year'], ['5', '5th year'], ['6', '6th year']];
+
+/**
+ * Event category references for personalised reads (/events/list/{ref}/). Only these reads say
+ * which events the player registered for. All eleven answer on staging.
+ */
+export const EVENT_CATEGORY_REFS = ['flagship', 'dance', 'drama', 'music', 'art', 'digital-art', 'literature', 'quiz', 'film', 'lifestyle', 'workshop'] as const;
