@@ -73,6 +73,9 @@
 .ev-page-list { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .55rem; }
 .ev-page-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; padding: .6rem .8rem; border: 1.5px solid var(--line-shift); border-left: 4px solid var(--c); border-radius: 6px; color: var(--paper); }
 .ev-page-list b { font-weight: 600; }
+.ev-page-flag, .ev-page-team { font-family: var(--f-hud); font-size: .58rem; letter-spacing: .1em; text-transform: uppercase; }
+.ev-page-flag { padding: .15rem .4rem; color: var(--ink); background: var(--acid); }
+.ev-page-team { color: var(--lilac); }
 .ev-page-note { margin: 0; font-family: var(--f-hud); font-size: var(--t-s); line-height: 1.6; color: var(--lilac); }
 .ev-page-more { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: .8rem; }
 .ev-page-more a { display: grid; gap: .2rem; padding: .9rem 1rem; text-decoration: none; color: var(--paper); background: var(--ink); border: 3px solid var(--line-shift); border-radius: 6px; }
