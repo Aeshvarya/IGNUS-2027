@@ -119,20 +119,3 @@ export const AVATARS = {
 } as const;
 export type AvatarKey = keyof typeof AVATARS;
 export const AVATAR_KEYS = Object.keys(AVATARS) as AvatarKey[];
-
-/** Event categories, read as a game (from the handoff's quest log). */
-export const CATEGORIES = {
-  boss: { label: 'Boss encounter', plural: 'Boss encounters', blurb: 'Headline events. Big crowds, big stages, one shot at it.' },
-  side: { label: 'Side quest', plural: 'Side quests', blurb: 'Competitions across music, dance, art, quizzing and more.' },
-  workshop: { label: 'Skill tree', plural: 'Skill trees', blurb: 'Workshops and masterclasses. Level up something new.' },
-  discovery: { label: 'Rare discovery', plural: 'Rare discoveries', blurb: 'Installations and informals placed around campus.' },
-} as const;
-export type CategoryKey = keyof typeof CATEGORIES;
-
-/** Sticker class and accent colour per category. */
-export const CATEGORY_STYLE: Record<CategoryKey, readonly [string, string]> = {
-  boss: ['s-rani', 'var(--rani)'],
-  side: ['', 'var(--acid)'],
-  workshop: ['s-cyan', 'var(--portal)'],
-  discovery: ['s-saffron', 'var(--saffron)'],
-};
