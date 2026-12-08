@@ -25,6 +25,16 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   vite: {
+    // Same path as the /backend rewrite in vercel.json, so dev and production call the API alike.
+    server: {
+      proxy: {
+        '/backend': {
+          target: process.env.BACKEND_ORIGIN || 'https://ignus27.onrender.com',
+          changeOrigin: true,
+          rewrite: (path) => path.replace(/^\/backend/, ''),
+        },
+      },
+    },
     plugins: [handoffPreview()],
     build: {
       target: 'es2022',
