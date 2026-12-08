@@ -175,14 +175,38 @@ export function mountPasses() {
     if (!hasPasses) state.setAttribute('role', 'status');
   }
 
-  async function loadPasses() {
-    state.textContent = 'Loading published passes…';
-    state.hidden = false;
-    retry.hidden = true;
+  function showPassPreview(message, priceLabel = 'Live price unavailable', actionLabel = 'Live availability unavailable') {
+    cards.forEach((card) => {
+      card.hidden = false;
+      card.dataset.passId = '';
+      card.closest('[data-pass-tier]')?.removeAttribute('hidden');
+      setText(card, '[data-pass-price]', priceLabel);
+      const button = card.querySelector('[data-pass-choose]');
+      if (button) {
+        button.disabled = true;
+        button.dataset.passId = '';
+        button.textContent = actionLabel;
+      }
+    });
+    if (extraSection) extraSection.hidden = true;
     note.hidden = true;
+    state.textContent = message;
+    state.hidden = false;
+    state.setAttribute('role', 'status');
+  }
+
+  async function loadPasses() {
+    showPassPreview('Loading live prices and availability…', 'Checking live price…', 'Checking availability…');
+    retry.hidden = true;
     const result = await getPassTypes();
     if (!result.ok) {
       setCatalogueError(state, result.message, result.status, retry);
+      // Keep the designed pass descriptions visible while the live catalogue is unavailable.
+      // Prices and IDs remain absent, and all checkout actions stay disabled.
+      const message = state.textContent;
+      showPassPreview(message);
+      state.setAttribute('role', 'alert');
+      retry.hidden = false;
       return;
     }
     if (!Array.isArray(result.data)) {
