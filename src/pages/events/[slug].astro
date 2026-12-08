@@ -1,70 +1,87 @@
 ---
-import { getCollection, render } from 'astro:content';
+/**
+ * One page per lineup card (src/content/lineup.json), except cards with a page of their own (IGMUN,
+ * Pronites). Registration controls only appear for events confirmed in src/config/event-map.json;
+ * data-live-events lists them for the registration script.
+ */
+import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import EventCard from '../../components/EventCard.astro';
 import Footer from '../../components/Footer.astro';
-import { AVATARS, CATEGORIES, CATEGORY_STYLE, SITE } from '../../config/site';
-import { registerHref } from '../../lib/api';
-import { dayLabel, dayTimeISO } from '../../lib/dates';
+import { AVATARS, EVENT_SECTIONS, SITE } from '../../config/site';
+import { rulebookHref } from '../../lib/api';
+import { liveEvent } from '../../lib/events';
 import '../../styles/pages.css';
 
 export async function getStaticPaths() {
-  const events = await getCollection('events');
-  return events.map((event) => ({ params: { slug: event.id }, props: { event, all: events } }));
+  const lineup = (await getCollection('lineup')).sort((a, b) => a.data.order - b.data.order);
+  return lineup.filter((it) => !it.data.href).map((card) => ({ params: { slug: card.id }, props: { card, all: lineup } }));
 }
 
-const { event, all } = Astro.props;
-const e = event.data;
-const { Content } = await render(event);
-const reg = registerHref({ slug: event.id, registerUrl: e.registerUrl });
-const [stickerClass] = CATEGORY_STYLE[e.category];
-const related = all.filter((x) => x.id !== event.id && (x.data.category === e.category || x.data.avatars.some((a) => e.avatars.includes(a)))).sort((a, b) => a.data.order - b.data.order).slice(0, 3);
-const jsonLd = {
-  '@context': 'https://schema.org', '@type': 'Event', name: `${e.title} · ${SITE.name}`, description: e.tagline,
-  startDate: dayTimeISO(e.day, e.start), ...(e.end ? { endDate: dayTimeISO(e.day, e.end) } : {}),
-  eventStatus: 'https://schema.org/EventScheduled', eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-  location: { '@type': 'Place', name: `${e.venue}, ${SITE.venue.name}`, address: SITE.venue.address },
-  organizer: { '@type': 'Organization', name: `${SITE.name}, ${SITE.college}` },
-  superEvent: { '@type': 'Event', name: SITE.name },
-};
+const { card, all } = Astro.props;
+const d = card.data;
+const sec = EVENT_SECTIONS.find((s) => s.id === d.section)!;
+const avatar = AVATARS[d.avatar];
+const walkIn = d.section === 'informal';
+const names = d.events.length ? d.events.map((e) => e.name) : [d.name];
+const live = names.map((n) => ({ design: n, live: liveEvent(n) })).filter((x) => x.live);
+const rulebook = rulebookHref();
+const more = all.filter((x) => x.id !== card.id && x.data.section === d.section && !x.data.href).slice(0, 4);
+const title = d.alias ? `${d.name} (${d.alias})` : d.name;
 ---
-<Base page="event" title={e.title} description={`${e.tagline} ${CATEGORIES[e.category].label} at IGNUS '27, Day ${e.day}, ${e.venue}.`}>
-  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<Base page="event" title={title} description={`${d.blurb} ${sec.title} at ${SITE.name}, ${SITE.college}.`}>
   <div class="page-scrim" aria-hidden="true"></div>
-  <article class="page">
-    <a class="back-link" href="/events/">← Quest board</a>
+  <article class="page ev-page" style={`--sec:${sec.color}; --c:${avatar.color}`} data-live-events={JSON.stringify(live.map((x) => x.live))}>
+    <a class="back-link" href={`/events/#${sec.id}`}>← {sec.title} events</a>
     <header class="page-hero">
-      <p class:list={['sticker', stickerClass]}>{CATEGORIES[e.category].label}</p>
-      <h1 class="page-title" data-reveal="lines">{e.title}</h1>
-      <p class="page-lede">{e.tagline}</p>
+      <p class="sticker ev-sec-sticker">{sec.title}</p>
+      {d.alias && <p class="ev-page-alias">{d.alias}</p>}
+      <h1 class="page-title" data-reveal="lines">{d.name}</h1>
+      <p class="page-lede">{d.blurb}</p>
     </header>
 
     <div class="ev-detail">
-      <div class="panel-ink prose">
-        <Content />
+      <div class="panel-ink">
+        {d.events.length > 0 ? (
+          <>
+            <h2 class="label">{d.events.length} events in {d.name}</h2>
+            <ul class="ev-page-list">
+              {d.events.map((e) => (
+                <li>
+                  <b>{e.name}</b>
+                  {e.flagship && <span class="ev-page-flag">Flagship</span>}
+                  {e.teamSize && <span class="ev-page-team">{e.teamSize}</span>}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : (
+          <p class="ev-page-note">Rules, rounds and judging for {d.name} are in the rulebook. Full details land here closer to the fest.</p>
+        )}
       </div>
       <aside class="panel-ink" aria-label="Event details">
         <dl class="facts">
-          <div><dt>When</dt><dd><time datetime={dayTimeISO(e.day, e.start)}>Day {e.day} · {dayLabel(e.day)}<br>{e.start}{e.end && `–${e.end}`}</time></dd></div>
-          <div><dt>Where</dt><dd>{e.venue}</dd></div>
-          {e.prize && <div><dt>Loot</dt><dd>{e.prize}</dd></div>}
-          {e.teamSize && <div><dt>Party size</dt><dd>{e.teamSize}</dd></div>}
-          {e.fee && <div><dt>Entry</dt><dd>{e.fee}</dd></div>}
-          <div><dt>For</dt><dd>{e.avatars.map((a) => AVATARS[a].name).join(' · ')}</dd></div>
+          <div><dt>Section</dt><dd>{sec.title}</dd></div>
+          <div><dt>Where</dt><dd>{d.venue}</dd></div>
+          <div><dt>When</dt><dd>{d.date}</dd></div>
+          <div><dt>For</dt><dd>{avatar.name}</dd></div>
         </dl>
         <div class="actions">
-          {reg
-            ? <a class="btn btn-primary" href={reg} data-register>Register</a>
-            : <span class="btn btn-primary" aria-disabled="true">Registrations open soon</span>}
-          {e.rulebookUrl && <a class="btn btn-ghost" href={e.rulebookUrl} target="_blank" rel="noopener">Rulebook</a>}
+          {walkIn
+            ? <p class="ev-page-note">No registration needed. Just turn up.</p>
+            : d.registerUrl
+              ? <a class="btn btn-primary" href={d.registerUrl}>Register</a>
+              : <span class="btn btn-primary" aria-disabled="true" data-register-pending>Registration opens soon</span>}
+          {rulebook && <a class="btn btn-ghost" href={rulebook} target="_blank" rel="noopener">Rulebook</a>}
         </div>
       </aside>
     </div>
 
-    {related.length > 0 && (
-      <section aria-labelledby="related">
-        <h2 class="section-title" id="related">More quests like this</h2>
-        <ul class="ev-grid" data-stagger>{related.map((ev) => <EventCard event={ev} />)}</ul>
+    {more.length > 0 && (
+      <section aria-labelledby="more">
+        <h2 class="section-title" id="more">More in {sec.title}</h2>
+        <ul class="ev-page-more">
+          {more.map((x) => <li><a href={`/events/${x.id}/`}><b>{x.data.name}</b>{x.data.alias && <small>{x.data.alias}</small>}</a></li>)}
+        </ul>
       </section>
     )}
   </article>
