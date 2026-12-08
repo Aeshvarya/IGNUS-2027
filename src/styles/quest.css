@@ -11,8 +11,8 @@
 .ppass-band span { font-family: var(--f-hud); font-size: var(--t-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
 .ppass-band b { font-family: var(--f-pop); font-weight: 400; font-size: var(--t-s); }
 .ppass-body { display: grid; justify-items: center; gap: .55rem; padding: 1.4rem 1.2rem 1.2rem; text-align: center; background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--cls) 22%, transparent), transparent 70%); }
-.ppass-crest { display: grid; place-items: center; width: 5.6rem; aspect-ratio: 1; margin-bottom: .2rem; background: var(--paper); border: 3px solid var(--ink); outline: 3px solid var(--cls); transform: rotate(45deg); transition: outline-color .35s ease; }
-.ppass-crest span { transform: rotate(-45deg); font-family: var(--f-pop); font-size: 1.9rem; line-height: 1; color: var(--ink); }
+.ppass-art { position: relative; width: 100%; margin: -.6rem 0 .1rem; }
+.ppass-initials { position: absolute; right: .2rem; bottom: .1rem; display: grid; place-items: center; width: 2.8rem; aspect-ratio: 1; font-family: var(--f-pop); font-size: .8rem; color: var(--ink); background: var(--paper); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transition: background-color .3s; }
 .ppass-name { margin: 0; max-width: 100%; overflow-wrap: anywhere; font-family: var(--f-pop); font-size: var(--t-l); line-height: 1.05; text-transform: uppercase; }
 .ppass-class { margin: 0; font-size: var(--t-s); color: var(--lilac); }
 .ppass-class b { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--cls); }
@@ -75,8 +75,8 @@
 }
 @media (max-width: 520px) {
   .ppass-body { grid-template-columns: auto 1fr; justify-items: start; text-align: left; column-gap: 1rem; padding: 1rem; }
-  .ppass-crest { grid-row: 1 / span 2; width: 3.6rem; margin: .3rem; }
-  .ppass-crest span { font-size: 1.2rem; }
+  .ppass-art { grid-row: 1 / span 2; width: 8.5rem; margin: 0; }
+  .ppass-initials { width: 2.1rem; font-size: .66rem; }
   .ppass-name { font-size: var(--t-m); align-self: end; }
   .ppass-class { align-self: start; }
   .ppass-stats, .ppass-xp, .ppass-xp-label { grid-column: 1 / -1; }
@@ -89,7 +89,7 @@
 .ppass-lock .lk-on { display: none; color: var(--acid); }
 .ppass.is-ready .ppass-lock .lk-off { display: none; }
 .ppass.is-ready .ppass-lock .lk-on { display: inline; }
-.ppass.is-ready .ppass-crest { outline-color: var(--acid); }
+.ppass.is-ready .ppass-initials { background: var(--acid); }
 .peek-wrap { position: relative; }
 .peek { position: absolute; right: .5rem; top: 25px; transform: translateY(-50%); min-height: 34px; padding: .3rem .7rem; font-family: var(--f-hud); font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--paper); background: transparent; border: 1.5px solid rgba(255, 244, 226, .35); border-radius: 6px; cursor: pointer; }
 .peek:hover, .peek[aria-pressed="true"] { border-color: var(--acid); color: var(--acid); }

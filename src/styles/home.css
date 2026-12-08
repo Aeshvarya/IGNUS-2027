@@ -43,6 +43,9 @@ body.is-shift .shift-logo img { animation: logo-in .7s cubic-bezier(.2, 1.6, .4,
 .rift-after .sticker { align-self: center; font-size: var(--t-s); }
 
 .avatars { min-height: 150vh; display: flex; align-items: center; justify-content: flex-end; padding-block: max(12vh, 5.5rem) 12vh; }
+.avatars { gap: clamp(1rem, 4vw, 4rem); }
+.avatars .card { flex: none; }
+@media (max-width: 860px) { .avatars { flex-direction: column; justify-content: center; } }
 .quests { min-height: 150vh; display: flex; align-items: center; justify-content: flex-start; padding-block: max(12vh, 5.5rem) 12vh; }
 
 .avatar-list { margin: 0; padding: 0; border: 0; display: grid; gap: .6rem; min-width: 0; }

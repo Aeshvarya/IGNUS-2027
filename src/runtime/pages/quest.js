@@ -1,10 +1,12 @@
 import { mountAuth } from './auth.js';
 import { state, setAvatar } from '../state.js';
 import { AVATARS, AVATAR_KEYS } from '../../config/site';
+import { mountAvatarArt } from '../avatar-art.js';
 
 /**
  * Sign-up and sign-in pages: the shared auth form, plus the game extras.
- * - Player pass: name, initials and class update as you type; the XP bar fills with the form.
+ * - Player pass: your class's avatar art (summoned in when you pick a class), name, initials and class
+ *   update as you type; the XP bar fills with the form.
  *   Sign-up shows the name you enter; sign-in shows the handle from your email.
  * - Class picker (sign-up only): the same avatar the home page sets, saved locally, not sent to the backend.
  * - Shield meter (sign-up only): a rough password-strength hint.
@@ -19,9 +21,11 @@ export function mountQuest() {
   const cleanups = [];
   const on = (el, ev, fn) => { el.addEventListener(ev, fn); cleanups.push(() => el.removeEventListener(ev, fn)); };
 
+  const art = mountAvatarArt(pass.querySelector('[data-art]'));
   const showClass = (key) => {
     const a = AVATARS[key];
     if (!a) return;
+    art.show(key);
     pass.style.setProperty('--cls', a.color);
     $('[data-pp-class]').textContent = a.name;
     $('[data-pp-line]').textContent = a.line;
@@ -88,5 +92,5 @@ export function mountQuest() {
     });
   });
 
-  return () => { cleanups.forEach((fn) => fn()); unmountAuth(); };
+  return () => { cleanups.forEach((fn) => fn()); art.destroy(); unmountAuth(); };
 }

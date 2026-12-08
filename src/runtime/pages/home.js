@@ -1,5 +1,6 @@
 import { AVATARS } from '../../config/site';
 import { state, setAvatar, avatarName } from '../state.js';
+import { mountAvatarArt } from '../avatar-art.js';
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
@@ -68,9 +69,10 @@ export function mountHome(app) {
   }
 
   /* ---------- avatar picker ---------- */
-  if (state.avatar) { const el = document.getElementById('av-' + state.avatar); if (el) el.checked = true; }
+  const art = mountAvatarArt(document.querySelector('.summon[data-art]'));
+  if (state.avatar) { const el = document.getElementById('av-' + state.avatar); if (el) el.checked = true; art.show(state.avatar, { animate: false }); }
   document.querySelectorAll('input[name="avatar"]').forEach((inp) => {
-    on(inp, 'change', () => { if (AVATARS[inp.value]) { setAvatar(inp.value, { animate: true }); app.blip(990); lastLine = ''; } });
+    on(inp, 'change', () => { if (AVATARS[inp.value]) { setAvatar(inp.value, { animate: true }); art.show(inp.value); app.blip(990); lastLine = ''; } });
     const label = inp.closest('.avatar');
     on(label, 'mouseenter', () => state.world?.hoverAvatar(inp.value));
     on(label, 'mouseleave', () => state.world?.hoverAvatar(null));
@@ -91,6 +93,6 @@ export function mountHome(app) {
   return {
     targetU: () => scrollToU(scrollY),
     frame,
-    destroy() { clearTimeout(joltTimer); cleanups.forEach((f) => f()); state.world?.highlight(-1); state.world?.hoverAvatar(null); body.classList.remove('just-shifted'); },
+    destroy() { clearTimeout(joltTimer); art.destroy(); cleanups.forEach((f) => f()); state.world?.highlight(-1); state.world?.hoverAvatar(null); body.classList.remove('just-shifted'); },
   };
 }

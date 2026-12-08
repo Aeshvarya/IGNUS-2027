@@ -5,6 +5,7 @@ import Countdown from '../components/Countdown.astro';
 import { SITE, AVATARS, AVATAR_KEYS } from '../config/site';
 import { registerHref } from '../lib/api';
 import '../styles/home.css';
+import '../styles/avatar-art.css';
 
 const reg = registerHref();
 
@@ -86,6 +87,17 @@ const QUESTS = [
   </section>
 
   <section class="avatars" id="avatars">
+    <!-- the picked avatar is summoned here (runtime/avatar-art.js) -->
+    <div class="summon art" data-art aria-live="polite">
+      <div class="art-frame">
+        <span class="art-ring" aria-hidden="true"></span>
+        <span class="art-burst" aria-hidden="true"></span>
+        <img data-art-img alt="" width="460" height="340" decoding="async">
+        <img data-art-img alt="" width="460" height="340" decoding="async">
+        <p class="art-empty"><b aria-hidden="true">?</b><span>Pick a class to summon your avatar</span></p>
+      </div>
+      <p class="art-plate"><i aria-hidden="true"></i><b data-art-name></b><span data-art-line></span></p>
+    </div>
     <div class="card">
       <p class="sticker s-rani">Character select</p>
       <h2 class="h2">Choose your avatar</h2>

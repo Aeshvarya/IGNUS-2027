@@ -9,6 +9,7 @@ import { SITE, AVATARS, AVATAR_KEYS } from '../config/site';
 import { googleAuthHref } from '../lib/api';
 import '../styles/auth.css';
 import '../styles/quest.css';
+import '../styles/avatar-art.css';
 
 const google = googleAuthHref();
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { ...o, timeZone: SITE.timezone });
@@ -27,7 +28,15 @@ const first = AVATARS[AVATAR_KEYS[0]];
           <b>IGNUS ’27</b>
         </div>
         <div class="ppass-body">
-          <div class="ppass-crest" aria-hidden="true"><span data-pp-initials>?</span></div>
+          <div class="ppass-art art" data-art>
+            <div class="art-frame">
+              <span class="art-ring" aria-hidden="true"></span>
+              <span class="art-burst" aria-hidden="true"></span>
+              <img data-art-img alt="" width="460" height="340" decoding="async">
+              <img data-art-img alt="" width="460" height="340" decoding="async">
+            </div>
+            <span class="ppass-initials" aria-hidden="true" data-pp-initials>?</span>
+          </div>
           <p class="ppass-name" data-pp-name>Returning player</p>
           <p class="ppass-class"><b data-pp-class>{first.name}</b> · <span data-pp-line>{first.line}</span></p>
           <dl class="ppass-stats">
