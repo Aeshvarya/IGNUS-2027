@@ -1,4 +1,5 @@
 import { avatarSrc } from '../avatar-art.js';
+import { mountRegistrationControl } from './registration.js';
 
 /**
  * Events page: opens the pop-up for a line-up card (its events, venue, date and registration),
@@ -10,6 +11,8 @@ export function mountEventBoard() {
   const dataEl = document.querySelector('[data-ev-data]');
   const cleanups = [];
   const on = (el, ev, fn, opts) => { el.addEventListener(ev, fn, opts); cleanups.push(() => el.removeEventListener(ev, fn, opts)); };
+  let registrationCleanups = [];
+  const clearRegistrationControls = () => { registrationCleanups.forEach((fn) => fn()); registrationCleanups = []; };
 
   /* ---------- pop-up ---------- */
   let data = {};
@@ -22,6 +25,7 @@ export function mountEventBoard() {
   function open(id, from) {
     const d = data[id];
     if (!pop || !d) return;
+    clearRegistrationControls();
     opener = from || null;
     pop.style.setProperty('--c', d.color);
     const img = $('[data-ev-pop-img]');
@@ -39,6 +43,11 @@ export function mountEventBoard() {
       li.append(el('b', null, ev.name));
       if (ev.flagship) li.append(el('span', 'ev-pop-flag', 'Flagship'));
       if (ev.teamSize) li.append(el('span', 'ev-pop-team', ev.teamSize));
+      if (!d.walkIn) {
+        const controls = el('div', 'event-registration');
+        registrationCleanups.push(mountRegistrationControl(controls, ev.name, ev.live));
+        li.append(controls);
+      }
       return li;
     }));
     list.hidden = d.events.length === 0;
@@ -47,16 +56,8 @@ export function mountEventBoard() {
     $('[data-ev-pop-date]').textContent = d.date;
 
     const cta = $('[data-ev-pop-cta]');
-    if (d.walkIn) cta.replaceChildren(el('p', 'ev-pop-walkin', 'No registration needed. Just turn up.'));
-    else if (d.register) {
-      const a = el('a', 'btn btn-primary', d.events.length ? `Register for ${d.name}` : 'Register');
-      a.href = d.register;
-      cta.replaceChildren(a);
-    } else {
-      const s = el('span', 'btn btn-primary', 'Registration opens soon');
-      s.setAttribute('aria-disabled', 'true');
-      cta.replaceChildren(s);
-    }
+    cta.replaceChildren();
+    if (d.walkIn) cta.append(el('p', 'ev-pop-walkin', 'No registration needed. Just turn up.'));
     const more = el('a', 'btn btn-ghost', 'Full details');
     more.href = `/events/${id}/`;
     cta.append(more);
@@ -94,5 +95,5 @@ export function mountEventBoard() {
     sections.forEach((s) => io.observe(s));
   }
 
-  return () => { cleanups.forEach((fn) => fn()); io?.disconnect(); if (pop?.open) pop.close(); };
+  return () => { clearRegistrationControls(); cleanups.forEach((fn) => fn()); io?.disconnect(); if (pop?.open) pop.close(); };
 }
