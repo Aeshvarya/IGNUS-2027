@@ -6,6 +6,7 @@ import {
   startPassCheckout,
   startPassUpgrade,
 } from '../../lib/api/commerce';
+import { ERP_CHECKOUT_URL } from '../../config/site';
 
 const EVENT_FLAGS = [
   ['nrityansh', 'Nrityansh'],
@@ -320,7 +321,8 @@ export function mountPasses() {
     }
 
     const checkout = result.data;
-    const href = validRedirect(checkout?.redirect_url);
+    // The backend may return an empty redirect_url (staging does): fall back to the configured ERP page.
+    const href = validRedirect(checkout?.redirect_url) || validRedirect(ERP_CHECKOUT_URL);
     if (!checkout || typeof checkout.payment_ref !== 'string' || typeof checkout.payment_for !== 'string'
       || typeof checkout.entity_id !== 'string' || !Number.isFinite(checkout.amount_due) || !href
       || typeof checkout.expires_at !== 'string') {
@@ -340,6 +342,8 @@ export function mountPasses() {
     checkoutPending.hidden = false;
     checkoutState.textContent = 'Checkout created. Payment status stays pending until the backend confirms settlement.';
     checkoutStart.textContent = 'Checkout pending';
+    // The summary pushes the payment link below the dialog's fold on most screens: bring it into view.
+    checkoutPending.scrollIntoView({ block: 'nearest' });
   }
 
   on(retry, 'click', loadPasses);

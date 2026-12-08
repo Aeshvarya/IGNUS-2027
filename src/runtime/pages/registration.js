@@ -8,6 +8,18 @@ import {
   removeTeamMember,
   startTeamCheckout,
 } from '../../lib/api/commerce';
+import { ERP_CHECKOUT_URL, EXTRA_CHECKOUTS_OPEN } from '../../config/site';
+
+/** An https URL from the backend, or the configured ERP page when the backend sends none (staging does). */
+function paymentUrl(value) {
+  for (const candidate of [value, ERP_CHECKOUT_URL]) {
+    try {
+      const url = new URL(candidate);
+      if (url.protocol === 'https:') return url;
+    } catch { /* try the next one */ }
+  }
+  return null;
+}
 
 const TEAM_STORE = 'ignus27:teams:';
 
@@ -158,8 +170,9 @@ function createTeamManager(parent, initialTeamId, eventName) {
       list.append(item);
     }
     roster.replaceChildren(heading, leader, membersTitle, list);
-    const payButton = node('button', 'btn btn-primary', 'Pay team event fee');
+    const payButton = node('button', 'btn btn-primary', EXTRA_CHECKOUTS_OPEN ? 'Pay team event fee' : 'Team payment opens soon');
     payButton.type = 'button';
+    payButton.disabled = !EXTRA_CHECKOUTS_OPEN;
     payButton.addEventListener('click', () => void startTeamPayment(payButton));
     roster.append(payButton);
     if (profileCode && profileCode === team.leader.id) {
@@ -193,7 +206,7 @@ function createTeamManager(parent, initialTeamId, eventName) {
   }
 
   async function startTeamPayment(button) {
-    if (!activeTeamId || busy) return;
+    if (!EXTRA_CHECKOUTS_OPEN || !activeTeamId || busy) return;
     busy = true;
     button.disabled = true;
     button.textContent = 'Starting payment…';
@@ -208,11 +221,10 @@ function createTeamManager(parent, initialTeamId, eventName) {
         return;
       }
       const checkout = result.data;
-      let redirect;
-      try { redirect = new URL(checkout.redirect_url); } catch { redirect = null; }
+      const redirect = paymentUrl(checkout?.redirect_url);
       if (!checkout || !Number.isFinite(checkout.amount_due) || typeof checkout.entity_id !== 'string'
         || typeof checkout.payment_for !== 'string' || typeof checkout.payment_ref !== 'string'
-        || typeof checkout.expires_at !== 'string' || redirect?.protocol !== 'https:') {
+        || typeof checkout.expires_at !== 'string' || !redirect) {
         status.textContent = 'The payment service returned incomplete details. Team payment remains unconfirmed.';
         button.disabled = false;
         button.textContent = 'Try team payment again';

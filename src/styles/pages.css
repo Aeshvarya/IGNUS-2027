@@ -170,6 +170,7 @@
 .pass-checkout > [data-checkout-pass-name] { color: var(--lilac); }
 .pass-checkout fieldset { display: grid; gap: .5rem; margin: 1.25rem 0; padding: 1rem; border: 1px solid var(--line-shift); }
 .pass-checkout fieldset label { display: flex; align-items: center; gap: .6rem; }
+.pass-checkout fieldset label:has(input:disabled) { opacity: .55; cursor: not-allowed; }
 .pass-checkout [data-checkout-state], .pass-checkout [data-coupon-state] { min-height: 1.5em; color: var(--lilac); }
 .pass-checkout dl { display: grid; gap: .5rem; margin: 1rem 0; }
 .pass-checkout dl div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line-shift); }
