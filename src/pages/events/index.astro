@@ -10,7 +10,8 @@ import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Footer from '../../components/Footer.astro';
 import { AVATARS, EVENT_SECTIONS, SITE } from '../../config/site';
-import { registerHref, rulebookHref } from '../../lib/api';
+import { rulebookHref } from '../../lib/api';
+import { liveEvent } from '../../lib/events';
 import '../../styles/pages.css';
 import '../../styles/avatar-art.css';
 import '../../styles/events.css';
@@ -26,8 +27,8 @@ const popups = Object.fromEntries(lineup.filter((it) => !it.data.href).map((it) 
   return [it.id, {
     name: it.data.name, alias: it.data.alias ?? '', blurb: it.data.blurb, section: sec.title, sectionId: sec.id,
     avatar: it.data.avatar, color: AVATARS[it.data.avatar].color,
-    events: it.data.events, venue: it.data.venue, date: it.data.date,
-    register: it.data.section === 'informal' ? null : registerHref({ slug: it.id, registerUrl: it.data.registerUrl }),
+    events: (it.data.events.length ? it.data.events : [{ name: it.data.name }]).map((event) => ({ ...event, live: liveEvent(event.name) })),
+    venue: it.data.venue, date: it.data.date,
     walkIn: it.data.section === 'informal',
   }];
 }));

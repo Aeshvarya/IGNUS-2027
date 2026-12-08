@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/backend/(.*)",
-      "destination": "https://ignus27.onrender.com/$1"
+      "destination": "https://ignus27-ymbc.onrender.com/$1"
     }
   ],
   "headers": [
