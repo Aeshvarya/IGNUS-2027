@@ -3,7 +3,10 @@ import { NAV, MENU } from '../config/site';
 import { registerHref } from '../lib/api';
 
 const path = Astro.url.pathname.replace(/\/?$/, '/');
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+// the longest matching link is the current one (so /events/igmun/ marks IGMUN, not Events)
+const matches = (href: string) => (href === '/' ? path === '/' : path.startsWith(href.split('#')[0]) && !href.includes('#'));
+const best = [...NAV, ...MENU].filter((n) => matches(n.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+const isCurrent = (href: string) => href === best;
 const reg = registerHref();
 ---
 <header class="hud-top">

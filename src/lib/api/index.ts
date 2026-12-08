@@ -19,7 +19,19 @@ export const hasBackend = API_BASE_URL.length > 0;
 const LINKS = {
   register: env.PUBLIC_REGISTER_URL || '',
   passes: env.PUBLIC_PASSES_URL || '',
+  rulebook: env.PUBLIC_RULEBOOK_URL || '',
+  ca: env.PUBLIC_CA_URL || '',
 };
+
+/** The IGNUS '27 rulebook (PDF or Drive link). null = "Rulebook releases soon". */
+export function rulebookHref(): string | null {
+  return LINKS.rulebook || null;
+}
+
+/** Campus Ambassador sign-up. null = "Applications open soon". */
+export function caHref(): string | null {
+  return LINKS.ca || null;
+}
 
 export type Registrable = { slug?: string; registerUrl?: string | null };
 

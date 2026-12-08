@@ -46,7 +46,6 @@ body.is-shift .shift-logo img { animation: logo-in .7s cubic-bezier(.2, 1.6, .4,
 .avatars { gap: clamp(1rem, 4vw, 4rem); }
 .avatars .card { flex: none; }
 @media (max-width: 860px) { .avatars { flex-direction: column; justify-content: center; } }
-.quests { min-height: 150vh; display: flex; align-items: center; justify-content: flex-start; padding-block: max(12vh, 5.5rem) 12vh; }
 
 .avatar-list { margin: 0; padding: 0; border: 0; display: grid; gap: .6rem; min-width: 0; }
 .avatar {
@@ -67,18 +66,22 @@ body.is-shift .shift-logo img { animation: logo-in .7s cubic-bezier(.2, 1.6, .4,
 .av-line { font-size: var(--t-s); line-height: 1.35; color: var(--paper); }
 .av-where { margin-top: .15rem; font-family: var(--f-hud); font-size: var(--t-xs); line-height: 1.5; color: var(--lilac); }
 
-.quest-list { list-style: none; margin: 0; padding: 0; display: grid; }
-.quest { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr) auto; gap: .9rem; align-items: start; padding: .85rem .1rem; border-top: 1px dashed var(--line-shift); }
-.quest:first-child { border-top: 0; padding-top: .2rem; }
-.q-mark { width: .75rem; height: .75rem; margin-top: .4rem; background: var(--acid); transform: rotate(45deg); box-shadow: 0 0 0 2px var(--ink), 0 0 0 3.5px var(--acid); transition: background-color .15s; }
-.quest:hover .q-mark, .quest:focus-within .q-mark { background: var(--rani); }
-.quest h3 { margin: 0; font-family: var(--f-pop); font-weight: 400; text-transform: uppercase; font-size: var(--t-m); line-height: 1.15; color: var(--paper); }
-.quest h3 a { text-decoration: none; }
-.quest h3 a::after { content: ""; position: absolute; inset: 0; }
-.quest { position: relative; }
-.quest p { margin: .25rem 0 0; font-size: var(--t-s); line-height: 1.45; color: var(--paper); }
-.q-tag { padding-top: .3rem; font-family: var(--f-hud); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; color: var(--lilac); }
-@media (max-width: 480px) { .quest { grid-template-columns: 1.1rem minmax(0, 1fr); } .q-tag { grid-column: 2; padding-top: 0; } }
+/* Prakriti (the social wing) — replaces the quest log; a leaf-green card with the emblem beside it */
+/* palette and emblem: styles/prakriti.css */
+.prakriti-home { min-height: 150vh; display: flex; align-items: center; justify-content: flex-start; gap: clamp(1rem, 5vw, 5rem); padding-block: max(12vh, 5.5rem) 12vh; }
+.pk-card { --accent: var(--leaf); flex: none; }
+.pk-card .h2 { text-shadow: 2px 2px 0 var(--ink), 5px 5px 0 var(--leaf); }
+.pk-slogan { margin: -.4rem 0 0; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .16em; text-transform: uppercase; color: var(--leaf); }
+.pk-mini { list-style: none; margin: .2rem 0 0; padding: .9rem 0 0; border-top: 1px dashed var(--line-shift); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.pk-mini li { display: grid; gap: .15rem; }
+.pk-mini b { font-family: var(--f-pop); font-weight: 400; font-size: var(--t-l); line-height: 1; color: var(--leaf); }
+.pk-mini span { font-family: var(--f-hud); font-size: .64rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lilac); }
+.pk-more { align-self: flex-start; }
+.pk-more span { margin-left: .4rem; transition: translate .2s; }
+.pk-more:hover span { translate: 4px 0; }
+@media (max-width: 860px) { .prakriti-home { flex-direction: column-reverse; justify-content: center; } .pk-emblem { flex: none; width: min(70vw, 18rem); } }
+@media (max-width: 480px) { .pk-mini { grid-template-columns: 1fr 1fr 1fr; } .pk-mini b { font-size: var(--t-m); } }
+
 
 .register { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 3rem; padding-block: 6.5rem 1.5rem; }
 .register-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.1rem; max-width: 44rem; margin-top: auto; }

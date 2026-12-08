@@ -1,44 +1,110 @@
 ---
+/**
+ * Events: the IGNUS line-up in five sections (Flagship, Cultural, Informal, Pronite, Online), following
+ * the structure of the IGNUS '26 events page. Each card opens a pop-up with its events, venue, date and
+ * registration (runtime/pages/events.js); IGMUN and Pronites open their own pages. A dock at the bottom
+ * jumps between sections. Data: src/content/lineup.json + EVENT_SECTIONS (src/config/site.ts).
+ */
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
-import EventCard from '../../components/EventCard.astro';
 import Footer from '../../components/Footer.astro';
-import { AVATARS, AVATAR_KEYS, CATEGORIES } from '../../config/site';
-import { DAYS, dayLabel } from '../../lib/dates';
+import { AVATARS, EVENT_SECTIONS, SITE } from '../../config/site';
+import { registerHref, rulebookHref } from '../../lib/api';
 import '../../styles/pages.css';
+import '../../styles/avatar-art.css';
+import '../../styles/events.css';
 
-const events = (await getCollection('events')).sort((a, b) => a.data.order - b.data.order || a.data.day - b.data.day || a.data.start.localeCompare(b.data.start));
-const cats = Object.entries(CATEGORIES) as [keyof typeof CATEGORIES, (typeof CATEGORIES)[keyof typeof CATEGORIES]][];
+const lineup = (await getCollection('lineup')).sort((a, b) => a.data.order - b.data.order);
+const rulebook = rulebookHref();
+const total = lineup.reduce((n, it) => n + (it.data.href ? 0 : it.data.events.length || 1), 0);
+const year = `IGNUS ’${String(SITE.edition).slice(2)}`;
+
+// what the pop-up needs, keyed by card id (rendered as JSON for runtime/pages/events.js)
+const popups = Object.fromEntries(lineup.filter((it) => !it.data.href).map((it) => {
+  const sec = EVENT_SECTIONS.find((s) => s.id === it.data.section)!;
+  return [it.id, {
+    name: it.data.name, alias: it.data.alias ?? '', blurb: it.data.blurb, section: sec.title, sectionId: sec.id,
+    avatar: it.data.avatar, color: AVATARS[it.data.avatar].color,
+    events: it.data.events, venue: it.data.venue, date: it.data.date,
+    register: it.data.section === 'informal' ? null : registerHref({ slug: it.id, registerUrl: it.data.registerUrl }),
+    walkIn: it.data.section === 'informal',
+  }];
+}));
 ---
-<Base page="events" title="Events" description="Every IGNUS '27 event, read as a quest: boss encounters, side quests, skill trees and rare discoveries. Filter by day and by the class you play.">
+<Base page="events" title="Events" description="Every IGNUS '27 event: flagship shows, cultural club competitions, informals, pronites and online events.">
   <div class="page-scrim" aria-hidden="true"></div>
-  <div class="page">
-    <PageHero kicker="Quest board" title="Pick your quests" lede="Every competition, headline event, workshop and installation at IGNUS ’27. Filter by type, by day, or by the class you play." />
+  <div class="page ev-page">
+    <PageHero kicker="Quest board" title="Events" lede={`${total}+ events across five arenas. Open a card to see every event inside, with venues, dates and registration.`}>
+      <p class="ev-jump">{EVENT_SECTIONS.map((s) => <a href={`#${s.id}`} style={`--sec:${s.color}`}>{s.title}</a>)}</p>
+    </PageHero>
 
-    <section class="filters panel-ink" aria-label="Filter events" data-filters>
-      <div class="filter-row" role="group" aria-label="Type">
-        <span class="label">Type</span>
-        <button class="chip" type="button" data-filter="category" data-value="all" aria-pressed="true">All</button>
-        {cats.map(([k, c]) => <button class="chip" type="button" data-filter="category" data-value={k} aria-pressed="false">{c.plural}</button>)}
+    <section class="rulebook panel-ink" id="rulebook" aria-labelledby="rulebook-title">
+      <div>
+        <h2 class="rulebook-title" id="rulebook-title">Rulebook</h2>
+        <p>Rules, rounds, judging and team sizes for every competition. Read it before you register.</p>
       </div>
-      <div class="filter-row" role="group" aria-label="Day">
-        <span class="label">Day</span>
-        <button class="chip" type="button" data-filter="day" data-value="all" aria-pressed="true">All days</button>
-        {DAYS.map((d) => <button class="chip" type="button" data-filter="day" data-value={String(d)} aria-pressed="false">Day {d} · {dayLabel(d)}</button>)}
-      </div>
-      <div class="filter-row" role="group" aria-label="Class">
-        <span class="label">Class</span>
-        <button class="chip" type="button" data-filter="avatar" data-value="all" aria-pressed="true">Any class</button>
-        {AVATAR_KEYS.map((k) => <button class="chip" type="button" data-filter="avatar" data-value={k} aria-pressed="false" style={`--c:${AVATARS[k].color}`}><span class="sw" aria-hidden="true"></span>{AVATARS[k].name}</button>)}
-      </div>
-      <p class="result-count" aria-live="polite" data-count>{events.length} quests</p>
+      {rulebook
+        ? <a class="btn btn-primary" href={rulebook}>Open the rulebook</a>
+        : <span class="btn btn-primary" aria-disabled="true">Releases soon</span>}
     </section>
 
-    <ul class="ev-grid" data-ev-grid>
-      {events.map((ev) => <EventCard event={ev} />)}
-    </ul>
-    <p class="empty" data-empty hidden>No quests match. Try another filter.</p>
+    {EVENT_SECTIONS.map((sec) => {
+      const items = lineup.filter((it) => it.data.section === sec.id);
+      return (
+        <section class:list={['ev-sec', `ev-${sec.id}`]} id={sec.id} style={`--sec:${sec.color}`} aria-labelledby={`h-${sec.id}`} data-ev-section>
+          <header class="ev-sec-head">
+            <h2 class="ev-sec-title" id={`h-${sec.id}`}>{sec.title}</h2>
+            <p class="ev-sec-year" aria-hidden="true"><span></span>{year}<span></span></p>
+            <p class="ev-sec-blurb">{sec.blurb}</p>
+          </header>
+          <ul class="ev-cards" data-stagger>
+            {items.map((it) => {
+              const d = it.data;
+              const meta = d.href ? 'Open page' : d.events.length ? `${d.events.length} events` : d.venue === 'TBA' ? 'Details soon' : d.venue;
+              const inner = (
+                <>
+                  <span class="ev-card-top"><i aria-hidden="true"></i>{d.alias ?? AVATARS[d.avatar].name + ' pick'}</span>
+                  <b class="ev-card-name">{d.name}</b>
+                  <span class="ev-card-meta">{meta}<span class="ev-card-go" aria-hidden="true">→</span></span>
+                </>
+              );
+              return (
+                <li style={`--c:${AVATARS[d.avatar].color}`}>
+                  {d.href
+                    ? <a class="ev-card" href={d.href}>{inner}</a>
+                    : <button class="ev-card" type="button" data-ev-open={it.id} aria-haspopup="dialog">{inner}</button>}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      );
+    })}
   </div>
+
+  <nav class="ev-dock" aria-label="Event sections" data-ev-dock>
+    {EVENT_SECTIONS.map((s) => <a href={`#${s.id}`} style={`--sec:${s.color}`} data-ev-dock-link={s.id}>{s.title}</a>)}
+  </nav>
+
+  <dialog class="ev-pop" aria-labelledby="ev-pop-title" data-ev-pop data-lenis-prevent>
+    <div class="ev-pop-art" aria-hidden="true">
+      <img data-ev-pop-img alt="" width="460" height="340">
+      <span class="ev-pop-section" data-ev-pop-section></span>
+    </div>
+    <div class="ev-pop-body">
+      <button class="ev-pop-close" type="button" data-ev-pop-close aria-label="Close">Esc</button>
+      <p class="ev-pop-alias" data-ev-pop-alias></p>
+      <h2 class="ev-pop-title" id="ev-pop-title" data-ev-pop-title></h2>
+      <p class="ev-pop-blurb" data-ev-pop-blurb></p>
+      <ul class="ev-pop-list" data-ev-pop-list></ul>
+      <dl class="ev-pop-facts" data-ev-pop-facts>
+        <div><dt>Venue</dt><dd data-ev-pop-venue></dd></div>
+        <div><dt>Date</dt><dd data-ev-pop-date></dd></div>
+      </dl>
+      <div class="ev-pop-cta" data-ev-pop-cta></div>
+    </div>
+  </dialog>
+  <script type="application/json" is:inline data-ev-data set:html={JSON.stringify(popups).replace(/</g, '\\u003c')} />
   <Footer />
 </Base>

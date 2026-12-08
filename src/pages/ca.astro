@@ -1,0 +1,36 @@
+---
+/** Campus Ambassador programme (MENU → Campus Ambassador). Sign-up link: PUBLIC_CA_URL (see src/lib/api). */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Footer from '../components/Footer.astro';
+import { caHref } from '../lib/api';
+
+const apply = caHref();
+import '../styles/pages.css';
+
+const DUTIES = [
+  { title: 'Represent', text: 'Be the face of IGNUS in your college.' },
+  { title: 'Publicise', text: 'Spread the word on Instagram, WhatsApp and every group you are in.' },
+  { title: 'Organise', text: 'Run events and activities that get your campus talking.' },
+  { title: 'Promote', text: 'Put IGNUS on posters, banners and emails around campus.' },
+];
+---
+<Base page="ca" title="Campus Ambassador" description="Become an IGNUS '27 Campus Ambassador: represent IGNUS at your college, build your team and earn rewards.">
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page">
+    <PageHero kicker="Ambassador program" sticker="s-cyan" title="Campus Ambassador" lede="IGNUS looks for leaders on every campus: people who can run a team, start a buzz and get things done. As an ambassador you gain hands-on experience in management, marketing and leadership, and you carry IGNUS to your college.">
+      {apply
+        ? <a class="btn btn-primary ca-go" href={apply}>Apply as an ambassador</a>
+        : <span class="btn btn-primary ca-go" aria-disabled="true">Applications open soon</span>}
+    </PageHero>
+    <section aria-labelledby="ca-duties">
+      <h2 class="label" id="ca-duties">Your responsibilities</h2>
+      <ol class="ca-duties" data-stagger>
+        {DUTIES.map((d, i) => (
+          <li class="panel-ink"><span class="ca-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><b>{d.title}</b><p>{d.text}</p></li>
+        ))}
+      </ol>
+    </section>
+  </div>
+  <Footer />
+</Base>

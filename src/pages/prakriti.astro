@@ -1,0 +1,84 @@
+---
+/**
+ * Prakriti, the social wing of IGNUS. Follows the IGNUS '26 Prakriti design (hero emblem + slogan,
+ * About us, drives, past achievements, contact) in this site's frame, with a leaf-green palette.
+ * Content lives in PRAKRITI (src/config/site.ts).
+ */
+import Base from '../layouts/Base.astro';
+import Footer from '../components/Footer.astro';
+import { PRAKRITI } from '../config/site';
+import '../styles/pages.css';
+import '../styles/prakriti.css';
+
+const { contact } = PRAKRITI;
+const hasContact = !!(contact.name || contact.phone || contact.email);
+---
+<Base page="prakriti" title="Prakriti" description="Prakriti is the social wing of IGNUS, IIT Jodhpur: tree plantations, blood donation drives, camps and workshops. Srishti Samarthan Sadbhawana.">
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page pk-page">
+
+    <header class="pk-hero">
+      <div class="pk-emblem" aria-hidden="true">
+        <span class="pk-ring"></span>
+        <span class="pk-leaf l1"></span><span class="pk-leaf l2"></span><span class="pk-leaf l3"></span>
+        <img src="/prakriti/logo.webp" alt="" width="502" height="502" decoding="async">
+      </div>
+      <div class="pk-hero-text">
+        <p class="sticker pk-sticker">IGNUS social wing</p>
+        <h1 class="page-title pk-title" data-reveal="lines">Prakriti</h1>
+        <p class="pk-hero-slogan" lang="hi-Latn">{PRAKRITI.slogan}</p>
+        <p class="pk-hero-meaning">{PRAKRITI.sloganMeaning}</p>
+      </div>
+    </header>
+
+    <section class="pk-band" aria-labelledby="pk-about">
+      <h2 class="pk-h2" id="pk-about">About us</h2>
+      <div class="pk-about">
+        {PRAKRITI.about.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+
+    {PRAKRITI.gallery.length > 0 && (
+      <section class="pk-band" aria-labelledby="pk-gallery">
+        <h2 class="pk-h2" id="pk-gallery">Gallery</h2>
+        <ul class="pk-gallery">
+          {PRAKRITI.gallery.map((g) => <li><img src={g.src} alt={g.alt} loading="lazy" decoding="async"></li>)}
+        </ul>
+      </section>
+    )}
+
+    <section class="pk-band" aria-labelledby="pk-drives">
+      <h2 class="pk-h2" id="pk-drives">Our drives</h2>
+      <ol class="pk-drives" data-stagger>
+        {PRAKRITI.drives.map((d, i) => (
+          <li><span class="pk-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><b>{d}</b></li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="pk-band" aria-labelledby="pk-past">
+      <h2 class="pk-h2" id="pk-past">Past achievements</h2>
+      <ul class="pk-stats" data-stagger>
+        {PRAKRITI.achievements.map((a) => <li><b>{a.value}</b><span>{a.label}</span></li>)}
+      </ul>
+    </section>
+
+    <section class="pk-contact" aria-labelledby="pk-contact">
+      <img src="/prakriti/logo.webp" alt="" width="502" height="502" loading="lazy" decoding="async">
+      <div>
+        <h2 class="pk-h2" id="pk-contact">Join a drive</h2>
+        {hasContact ? (
+          <p class="pk-contact-line">
+            {contact.name && <b>{contact.name}</b>}
+            {contact.phone && <a href={`tel:${contact.phone.replace(/\s/g, '')}`}>{contact.phone}</a>}
+            {contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>}
+          </p>
+        ) : (
+          <p class="pk-contact-line">Want to volunteer, donate or partner with Prakriti? Reach the IGNUS team and we will connect you.</p>
+        )}
+        <a class="btn btn-ghost" href="/faq/">FAQ &amp; Contact</a>
+      </div>
+    </section>
+  </div>
+  <Footer />
+</Base>

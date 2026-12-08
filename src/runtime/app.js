@@ -123,7 +123,7 @@ function syncSoundButton() { document.querySelectorAll('[data-sound-toggle]').fo
 function closeMenu() { document.getElementById('pause')?.close(); }
 
 /* Quest markers in the 3D world are clickable where nothing in the page is in the way. */
-const MARKER_LINKS = ['/events/?category=boss', '/events/?category=side', '/schedule/', '/events/?category=discovery'];
+const MARKER_LINKS = ['/events/#flagship', '/events/#cultural', '/schedule/', '/events/#informal'];
 const UI_SELECTOR = 'a, button, input, label, select, textarea, summary, dialog, .card, [data-no-pick]';
 let pickAt = 0;
 function bindWorldPicking() {

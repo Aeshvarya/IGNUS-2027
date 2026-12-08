@@ -46,10 +46,10 @@ npm run preview   # serve dist/ locally
 
 ```
 src/
-  pages/              routes: home, events (+ one page per event), schedule, pronites, passes, sponsors, team, faq, 404
+  pages/              routes: home, events (+ one page per event), schedule, pronites, passes, prakriti, ca, sponsors, team, faq, 404
   layouts/Base.astro  <head>/SEO, HUD, loader, persistent world canvas, page-transition layer
   components/         Hud (top bar + pause menu), Loader, PageHero, EventCard, Countdown, Footer
-  content/            ✏️ EDIT ME: events/*.md and pronites/passes/sponsors/team/faq .json (placeholders now)
+  content/            ✏️ EDIT ME: lineup.json, events/*.md and pronites/passes/sponsors/team/faq .json (placeholders now)
   content.config.ts   schemas for the content files
   config/site.ts      ✏️ EDIT ME: fest dates, venue, socials, email, nav, avatars, categories
   lib/api/            backend seam: register / pass links, future API calls
@@ -65,6 +65,10 @@ docs/                 DEVICE-TESTING.md
 
 ## Editing content (no code needed)
 
+- **Events page line-up:** `src/content/lineup.json`. One entry per card in the five sections
+  (flagship, cultural, informal, pronite, online): name, blurb, the class colour (`avatar`), the events inside a club
+  (`events`), `venue`, `date` and `registerUrl`. Section titles and blurbs are `EVENT_SECTIONS` in `src/config/site.ts`.
+  Prakriti content (home section and `/prakriti/`) is `PRAKRITI` in the same file.
 - **Events:** one Markdown file per event in `src/content/events/`. The file name is the URL
   (`battle-of-bands.md` → `/events/battle-of-bands/`). Copy a file, change the fields at the top, write the brief below.
   `category` is one of `boss`, `side`, `workshop`, `discovery`; `avatars` lists the classes it suits.
@@ -85,6 +89,8 @@ All register / pass / API links go through `src/lib/api/index.ts`. Configure wit
 | `PUBLIC_API_BASE_URL` | Base URL of the IGNUS backend. When set, Register / pass buttons point at backend routes (`/events/:slug/register`, `/passes/:id`). |
 | `PUBLIC_REGISTER_URL` | Fallback external registration link (e.g. a form), used when there is no backend. |
 | `PUBLIC_PASSES_URL` | Fallback external link for buying passes. |
+| `PUBLIC_RULEBOOK_URL` | The rulebook (PDF or Drive link), shown on the Events page and in the menu. |
+| `PUBLIC_CA_URL` | Campus Ambassador application form (the `/ca/` page). |
 | `SITE_URL` | **Required for production.** The public domain, used for canonical, social-share and sitemap URLs. |
 
 An event's own `registerUrl` (in its Markdown file) always wins. With nothing configured, buttons read

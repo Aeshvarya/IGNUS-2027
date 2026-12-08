@@ -165,3 +165,11 @@
 .site-foot nav a, .site-foot .meta { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--lilac); text-decoration: none; }
 .site-foot nav a:hover { color: var(--paper); }
 .site-foot [lang="hi"] { font-family: var(--f-carved); font-size: var(--t-s); letter-spacing: 0; text-transform: none; }
+
+/* campus ambassador */
+.ca-go { justify-self: start; margin-top: .4rem; }
+.ca-duties { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1.4rem; }
+.ca-duties li { display: grid; gap: .5rem; align-content: start; }
+.ca-num { font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .14em; color: var(--portal); }
+.ca-duties b { font-family: var(--f-pop); font-weight: 400; font-size: var(--t-l); text-transform: uppercase; color: var(--paper); line-height: 1; }
+.ca-duties p { margin: 0; color: var(--paper); }

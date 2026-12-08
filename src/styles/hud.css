@@ -51,6 +51,8 @@
 }
 .pause::backdrop { background: rgba(13, 6, 24, .82); backdrop-filter: blur(6px); }
 .pause[open] { display: grid; overflow-y: auto; overscroll-behavior: contain; padding-block: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-bottom, 0px)); }
+/* the menu holds 13 links: tighten it on shorter screens */
+@media (max-height: 1000px) { .pause-list a { padding-block: .42rem; } .pause-list b { font-size: var(--t-m); } }
 @media (max-height: 640px) { .pause-list a { padding-block: .4rem; } .pause-list b { font-size: var(--t-m); } .pause-inner { gap: 1rem; } }
 .pause-inner {
   position: relative; width: min(100% - 32px, 40rem); margin: auto; padding: clamp(1.4rem, 4vw, 2.4rem);

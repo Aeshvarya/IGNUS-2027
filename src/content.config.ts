@@ -28,6 +28,26 @@ const events = defineCollection({
   }),
 });
 
+/** The Events page line-up: flagship, cultural clubs, informals, pronites and online (src/content/lineup.json). */
+const lineup = defineCollection({
+  loader: file('src/content/lineup.json'),
+  schema: z.object({
+    section: z.enum(['flagship', 'cultural', 'informal', 'pronite', 'online']),
+    name: z.string(),
+    alias: z.string().optional(),
+    blurb: z.string(),
+    avatar,
+    /** Events inside a club or group. Empty = the card is a single event. */
+    events: z.array(z.object({ name: z.string(), flagship: z.boolean().default(false), teamSize: z.string().optional() })).default([]),
+    venue: z.string().default('TBA'),
+    date: z.string().default('TBA'),
+    registerUrl: z.string().url().nullable().default(null),
+    /** Cards that open a page of their own (IGMUN, Pronites) instead of the pop-up. */
+    href: z.string().optional(),
+    order: z.number().default(100),
+  }),
+});
+
 /** Pronite nights. artist: null keeps the boss hidden ("???") until revealed. */
 const pronites = defineCollection({
   loader: file('src/content/pronites.json'),
@@ -93,4 +113,4 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { events, pronites, passes, sponsors, team, faq };
+export const collections = { lineup, events, pronites, passes, sponsors, team, faq };

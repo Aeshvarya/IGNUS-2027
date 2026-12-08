@@ -42,25 +42,71 @@ export const FEATURES = {
 
 export type NavItem = { href: string; label: string; short?: string };
 
-/** Primary nav (top HUD). The pause menu lists everything. */
+/** Primary nav (top HUD): the four main pages. The pause menu lists everything. */
 export const NAV: NavItem[] = [
   { href: '/events/', label: 'Events' },
+  { href: '/events/igmun/', label: 'IGMUN' },
   { href: '/schedule/', label: 'Schedule' },
-  { href: '/pronites/', label: 'Pronites' },
   { href: '/passes/', label: 'Passes' },
 ];
 
 export const MENU: NavItem[] = [
   { href: '/', label: 'Home', short: 'Spawn point' },
   { href: '/events/', label: 'Events', short: 'Quest board' },
+  { href: '/events/igmun/', label: 'IGMUN', short: 'Model United Nations' },
   { href: '/schedule/', label: 'Schedule', short: 'Four-day timeline' },
-  { href: '/pronites/', label: 'Pronites', short: 'Boss encounters' },
   { href: '/passes/', label: 'Passes', short: 'Entry tokens' },
+  { href: '/events/#rulebook', label: 'Rulebook', short: 'Read before you register' },
+  { href: '/prakriti/', label: 'Prakriti', short: 'Our social wing' },
+  { href: '/ca/', label: 'Campus Ambassador', short: 'Represent IGNUS' },
+  { href: '/pronites/', label: 'Pronites', short: 'Boss encounters' },
   { href: '/sponsors/', label: 'Sponsors', short: 'Allies' },
   { href: '/team/', label: 'Team', short: 'Game masters' },
   { href: '/faq/', label: 'FAQ & Contact', short: 'Help desk' },
   { href: '/login/', label: 'Log in', short: 'Player account' },
 ];
+
+/** Sections of the Events page, in order (the line-up is src/content/lineup.json). */
+export const EVENT_SECTIONS = [
+  { id: 'flagship', title: 'Flagship', blurb: 'The big five. Biggest stages, biggest crowds, the trophies everyone wants.', color: 'var(--acid)' },
+  { id: 'cultural', title: 'Cultural', blurb: 'Club competitions in dance, music, drama, art, words, quizzing, film and fashion. Open a club to see every event inside.', color: 'var(--rani)' },
+  { id: 'informal', title: 'Informal', blurb: 'Drop-in fun around campus all four days. Just turn up.', color: 'var(--saffron)' },
+  { id: 'pronite', title: 'Pronite', blurb: 'The nights of IGNUS.', color: 'var(--portal)' },
+  { id: 'online', title: 'Online', blurb: 'Compete from anywhere, before the fest begins.', color: 'var(--jodhpur)' },
+] as const;
+export type EventSectionId = (typeof EVENT_SECTIONS)[number]['id'];
+
+/** Prakriti, the social wing of IGNUS (home section + /prakriti/ page). Numbers are from past editions. */
+export const PRAKRITI = {
+  slogan: 'Srishti Samarthan Sadbhawana',
+  sloganMeaning: 'Creation, support and goodwill',
+  intro: 'Prakriti is the social wing of IGNUS. The sense of social upliftment boosts our efforts to bring a change in society through our social drive. We profess what we follow.',
+  about: [
+    'Prakriti, which translates to “nature”, is IGNUS’ social service wing. Working to inspire the youthful masses, Prakriti aims to improve society one action at a time, be it through tree plantations or blood donations.',
+    'Our slogan, Srishti Samarthan Sadbhawana (creation, support and goodwill), names the three pillars Prakriti was founded on.',
+    'As we create opportunities for the youth to support one another and give back to their community, Prakriti leads by example and practises what it preaches. Through altruism and gratitude, and through our workshops and events, we hope to light up the future of the country one person at a time.',
+  ],
+  drives: [
+    'Tree Plantations', 'Student Programs', 'Heart Check-up Awareness Seminar', 'Dustbin Program',
+    'Financial Literacy Awareness Camp', 'Free Eye Check-up', 'Poster Competition', 'T-Shirt Painting Competition',
+    'Nukkad', 'Workshop for Labourers’ Children', 'Sustainability Event', 'Orphanage Visit Camp',
+  ],
+  achievements: [
+    { value: '6000+', label: 'Trees planted' },
+    { value: '1000+', label: 'Blood donations' },
+    { value: '2000+', label: 'Food donations' },
+    { value: '1500+', label: 'Online participations' },
+    { value: '500+', label: 'Participants in Balsa Camp' },
+    { value: '200+', label: 'Sanitary pads distributed' },
+    { value: '200+', label: 'Dustbins distributed' },
+    { value: '50+', label: 'Free educational camps' },
+    { value: '20+', label: 'Orphanage visits' },
+  ],
+  /** Photos in public/prakriti/gallery/ ({ src, alt }). The gallery is hidden while this is empty. */
+  gallery: [] as { src: string; alt: string }[],
+  /** PLACEHOLDER contact for this year's Prakriti coordinators. Empty strings are hidden. */
+  contact: { name: '', phone: '', email: '' },
+};
 
 /** The five player classes. Colours match tokens.css. */
 export const AVATARS = {
