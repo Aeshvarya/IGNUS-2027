@@ -57,6 +57,9 @@ export function mountEventBoard() {
       s.setAttribute('aria-disabled', 'true');
       cta.replaceChildren(s);
     }
+    const more = el('a', 'btn btn-ghost', 'Full details');
+    more.href = `/events/${id}/`;
+    cta.append(more);
 
     if (!pop.open) pop.showModal();
     pop.classList.remove('is-in');

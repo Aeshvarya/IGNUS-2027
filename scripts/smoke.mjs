@@ -5,7 +5,7 @@
  * Fails on: console errors, page errors, horizontal overflow, serious/critical axe violations.
  */
 import { createRequire } from 'node:module';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -13,15 +13,20 @@ try { ({ chromium } = require('playwright')); } catch { ({ chromium } = await im
 const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = process.argv[2] || 'http://localhost:4321';
-const events = readdirSync('src/content/events').filter((f) => f.endsWith('.md')).map((f) => `/events/${f.replace(/\.md$/, '')}/`);
+const events = JSON.parse(readFileSync('src/content/lineup.json', 'utf8')).filter((c) => !c.href).map((c) => `/events/${c.id}/`);
 const PAGES = ['/', '/events/', events[0], '/schedule/', '/pronites/', '/passes/', '/prakriti/', '/ca/', '/sponsors/', '/team/', '/faq/', '/login/', '/signup/', '/profile/', '/me/', '/me/?demo'];
 const problems = [];
 
 const browser = await chromium.launch();
 for (const [w, h, tag] of [[1280, 800, 'desktop'], [390, 844, 'phone']]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' });
+  // Answer API calls here, as a backend that is down, so the test never waits on the real one
+  // (preview proxies /backend to it, and a cold or stuck backend would outlast the page timeout).
+  await ctx.route('**/backend/**', (r) => r.fulfill({ status: 503, json: { code: 'UNAVAILABLE', error: 'Stubbed in the smoke test.' } }));
   const page = await ctx.newPage();
-  page.on('console', (m) => { if (m.type() === 'error') problems.push(`[${tag}] ${page.url()} console: ${m.text()}`); });
+  // API error responses are page states, not page errors: the browser still logs them,
+  // so skip /backend/ requests here. The API checklist covers the API itself.
+  page.on('console', (m) => { if (m.type() === 'error' && !m.location().url?.includes('/backend/')) problems.push(`[${tag}] ${page.url()} console: ${m.text()}`); });
   page.on('pageerror', (e) => problems.push(`[${tag}] ${page.url()} pageerror: ${e.message}`));
   for (const p of PAGES) {
     await page.goto(`${BASE}${p}${p.includes('?') ? '&' : '?'}quality=lite`, { waitUntil: 'networkidle' });

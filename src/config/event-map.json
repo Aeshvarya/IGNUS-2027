@@ -1,0 +1,257 @@
+{
+  "_about": "Design event name -> live backend event. 'live' is the exact name the API expects, 'category' its category reference_name. Registration stays disabled until 'confirmed' is true. Check against the API with: node scripts/check-event-map.mjs [api-base] [--write]",
+  "events": {
+    "Nrityansh": {
+      "card": "nrityansh",
+      "live": "Nrityansh",
+      "category": "flagship",
+      "confirmed": false
+    },
+    "Aayaam": {
+      "card": "aayaam",
+      "live": "Aayaam",
+      "category": "flagship",
+      "confirmed": false
+    },
+    "Antarang": {
+      "card": "antarang",
+      "live": "Antarang",
+      "category": "flagship",
+      "confirmed": false
+    },
+    "Clash of Bands": {
+      "card": "clash-of-bands",
+      "live": "Clash of Bands",
+      "category": "flagship",
+      "confirmed": false
+    },
+    "Solo Dance": {
+      "card": "dance",
+      "live": "Solo Dance",
+      "category": "dance",
+      "confirmed": false
+    },
+    "Duet Dance": {
+      "card": "dance",
+      "live": "Duet Dance",
+      "category": "dance",
+      "confirmed": false
+    },
+    "Street Battle": {
+      "card": "dance",
+      "live": "Street Battle",
+      "category": "dance",
+      "confirmed": false
+    },
+    "Solo Singing": {
+      "card": "music",
+      "live": "Solo Singing",
+      "category": "music",
+      "confirmed": false
+    },
+    "Pair on Stage": {
+      "card": "music",
+      "live": "Pair on Stage",
+      "category": "music",
+      "confirmed": false
+    },
+    "Rap Battle": {
+      "card": "music",
+      "live": "Rap Battle",
+      "category": "music",
+      "confirmed": false
+    },
+    "DJ Battle": {
+      "card": "music",
+      "live": "DJ Battle",
+      "category": "music",
+      "confirmed": false
+    },
+    "Lollapalooza": {
+      "card": "music",
+      "live": "Lollapalooza",
+      "category": "music",
+      "confirmed": false
+    },
+    "Stage Play": {
+      "card": "drama",
+      "live": "Stage Play",
+      "category": "drama",
+      "confirmed": false
+    },
+    "Mono Act": {
+      "card": "drama",
+      "live": "Mono Act",
+      "category": "drama",
+      "confirmed": false
+    },
+    "Mime": {
+      "card": "drama",
+      "live": "Mime",
+      "category": "drama",
+      "confirmed": false
+    },
+    "Face Painting": {
+      "card": "fine-arts",
+      "live": "Face Painting",
+      "category": "art",
+      "confirmed": false
+    },
+    "T-Shirt Painting": {
+      "card": "fine-arts",
+      "live": "T-Shirt Painting",
+      "category": "art",
+      "confirmed": false
+    },
+    "Charcoal Painting": {
+      "card": "fine-arts",
+      "live": "Charcoal Painting",
+      "category": "art",
+      "confirmed": false
+    },
+    "Graffiti Walls": {
+      "card": "fine-arts",
+      "live": "Graffiti Walls",
+      "category": "art",
+      "confirmed": false
+    },
+    "Doodling": {
+      "card": "fine-arts",
+      "live": "Doodling",
+      "category": "art",
+      "confirmed": false
+    },
+    "Rapido": {
+      "card": "fine-arts",
+      "live": "Rapido",
+      "category": "art",
+      "confirmed": false
+    },
+    "Digital Art": {
+      "card": "fine-arts",
+      "live": "Digital Art",
+      "category": "digital-art",
+      "confirmed": false
+    },
+    "Photoshop Battle": {
+      "card": "fine-arts",
+      "live": "Photoshop Battle",
+      "category": "digital-art",
+      "confirmed": false
+    },
+    "Creative Writing": {
+      "card": "literature",
+      "live": "Creative Writing",
+      "category": "literature",
+      "confirmed": false
+    },
+    "Slam Poetry (English)": {
+      "card": "literature",
+      "live": "Slam Poetry (English)",
+      "category": "literature",
+      "confirmed": false
+    },
+    "Slam Poetry (Hindi/Urdu)": {
+      "card": "literature",
+      "live": "Slam Poetry (Hindi/Urdu)",
+      "category": "literature",
+      "confirmed": false
+    },
+    "3v3 Debate": {
+      "card": "literature",
+      "live": "3v3 Debate",
+      "category": "literature",
+      "confirmed": false
+    },
+    "JAM": {
+      "card": "literature",
+      "live": "JAM",
+      "category": "literature",
+      "confirmed": false
+    },
+    "Pun Wars": {
+      "card": "literature",
+      "live": "Pun Wars",
+      "category": "literature",
+      "confirmed": false
+    },
+    "Stand-up Comedy": {
+      "card": "literature",
+      "live": "Stand-up Comedy",
+      "category": "literature",
+      "confirmed": false
+    },
+    "Scrabble": {
+      "card": "literature",
+      "live": "Scrabble",
+      "category": "literature",
+      "confirmed": false
+    },
+    "Cryptic Crossword": {
+      "card": "literature",
+      "live": "Cryptic Crossword",
+      "category": "literature",
+      "confirmed": false
+    },
+    "General Quiz": {
+      "card": "quizzes",
+      "live": "General Quiz",
+      "category": "quiz",
+      "confirmed": false
+    },
+    "TLC Quiz": {
+      "card": "quizzes",
+      "live": "TLC Quiz",
+      "category": "quiz",
+      "confirmed": false
+    },
+    "Meme Quiz": {
+      "card": "quizzes",
+      "live": "Meme Quiz",
+      "category": "quiz",
+      "confirmed": false
+    },
+    "Bollywood Quiz": {
+      "card": "quizzes",
+      "live": "Bollywood Quiz",
+      "category": "quiz",
+      "confirmed": false
+    },
+    "Short Film Making": {
+      "card": "digital-media",
+      "live": "Short Film Making",
+      "category": "film",
+      "confirmed": false
+    },
+    "Ignigy": {
+      "card": "digital-media",
+      "live": "Ignigy",
+      "category": "digital-art",
+      "confirmed": false
+    },
+    "Digital Arena": {
+      "card": "digital-media",
+      "live": "Digital Arena",
+      "category": "digital-art",
+      "confirmed": false
+    },
+    "Mr. & Ms. IGNUS": {
+      "card": "fashion-lifestyle",
+      "live": "Mr. & Ms. IGNUS",
+      "category": "lifestyle",
+      "confirmed": false
+    },
+    "Cosplay": {
+      "card": "fashion-lifestyle",
+      "live": "Cosplay",
+      "category": "lifestyle",
+      "confirmed": false
+    },
+    "Costume Design": {
+      "card": "fashion-lifestyle",
+      "live": "Costume Design",
+      "category": "lifestyle",
+      "confirmed": false
+    }
+  }
+}

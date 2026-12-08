@@ -69,9 +69,10 @@ docs/                 DEVICE-TESTING.md
   (flagship, cultural, informal, pronite, online): name, blurb, the class colour (`avatar`), the events inside a club
   (`events`), `venue`, `date` and `registerUrl`. Section titles and blurbs are `EVENT_SECTIONS` in `src/config/site.ts`.
   Prakriti content (home section and `/prakriti/`) is `PRAKRITI` in the same file.
-- **Events:** one Markdown file per event in `src/content/events/`. The file name is the URL
-  (`battle-of-bands.md` → `/events/battle-of-bands/`). Copy a file, change the fields at the top, write the brief below.
-  `category` is one of `boss`, `side`, `workshop`, `discovery`; `avatars` lists the classes it suits.
+- **Event pages and registration mapping:** every card without its own `href` gets a page at `/events/<id>/`.
+  `src/config/event-map.json` links each design event name to its exact live backend name and category; register
+  buttons stay disabled until an entry is `confirmed`. Run `npm run events:check` to compare it with the API
+  (`-- --write` saves the matches). The schedule (`/schedule/`) is loaded live from `GET /events/schedule/`.
 - **Pronites:** `src/content/pronites.json`. Leave `artist` as `null` to keep a boss hidden ("Boss locked").
 - **Passes, sponsors, team, FAQ:** the other JSON files in `src/content/`. Sponsor logos and team photos go in
   `public/` and are referenced by path (e.g. `"/sponsors/acme.svg"`).
