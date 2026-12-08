@@ -161,3 +161,9 @@ export const GENDERS: readonly (readonly [code: 'M' | 'F' | 'T', label: string])
 
 /** current_year is "1"–"6". */
 export const YEARS: readonly (readonly [code: string, label: string])[] = [['1', '1st year'], ['2', '2nd year'], ['3', '3rd year'], ['4', '4th year'], ['5', '5th year'], ['6', '6th year']];
+
+/**
+ * Event category references for personalised reads (/events/list/{ref}/). Only these reads say
+ * which events the player registered for. All eleven answer on staging.
+ */
+export const EVENT_CATEGORY_REFS = ['flagship', 'dance', 'drama', 'music', 'art', 'digital-art', 'literature', 'quiz', 'film', 'lifestyle', 'workshop'] as const;
