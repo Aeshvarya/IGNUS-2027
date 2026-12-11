@@ -1,12 +1,22 @@
 import { navigate } from 'astro:transitions/client';
-import { submitAccount, ACCOUNTS_CLOSED_MESSAGE } from '../../lib/api';
+import { register, login, createProfile, uploadDocument, sessionHints } from '../../lib/api/accounts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE = 5 * 1024 * 1024;
-const NEXT = { signup: '/profile/', login: '/me/', profile: '/me/' };
+const FILE_TYPES = /^(image\/(jpeg|png|webp)|application\/pdf)$/;
 const DONE = { signup: 'Account created. Next: your player profile.', login: 'Welcome back, player.', profile: 'Profile saved. You are in the circle.' };
+/** Profile file inputs and the document kind the backend stores them as. */
+const DOCUMENTS = [['govtId', 'govt_id'], ['collegeId', 'college_id']];
 
-/** Login / sign-up / profile forms: inline validation, then submit through the backend seam. */
+/** Indian mobile numbers, as the backend stores them: exactly 10 digits, no +91 or leading 0. */
+export function normalizePhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (d.length === 12 && d.startsWith('91')) d = d.slice(2);
+  else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
+  return d;
+}
+
+/** Login / sign-up / profile forms: inline validation, then the matching backend calls. */
 export function mountAuth() {
   const form = document.querySelector('[data-auth-form]');
   if (!form) return () => {};
@@ -26,11 +36,11 @@ export function mountAuth() {
     else if (input.type === 'email' && v && !EMAIL.test(v)) e = 'Enter a valid email address.';
     else if (input.minLength > 0 && v && v.length < input.minLength) e = `Use at least ${input.minLength} characters.`;
     else if (input.dataset.match && v !== form.elements[input.dataset.match].value) e = 'Passwords do not match.';
-    else if (input.pattern && v && !new RegExp(`^(?:${input.pattern})$`).test(v)) e = 'Enter a valid phone number.';
+    else if (input.type === 'tel' && v && normalizePhone(v).length !== 10) e = 'Enter a 10-digit mobile number.';
     else if (input.type === 'file' && v.length) {
       const f = v[0];
       if (f.size > MAX_FILE) e = 'File is larger than 5 MB.';
-      else if (!/^image\/|application\/pdf/.test(f.type)) e = 'Upload an image or a PDF.';
+      else if (!FILE_TYPES.test(f.type)) e = 'Upload a JPEG, PNG or WebP image, or a PDF.';
     }
     const err = errEl(input);
     if (err) err.textContent = e;
@@ -48,24 +58,54 @@ export function mountAuth() {
     });
   }
 
+  const value = (name) => String(form.elements[name]?.value || '').trim();
+
+  /** Runs the backend calls for this form. Returns where to go next, or an error text. */
+  async function submit() {
+    if (action === 'signup') {
+      const r = await register({ email: value('email'), password: form.elements.password.value, first_name: value('firstName'), last_name: value('lastName') });
+      return r.ok ? { next: '/profile/' } : { error: r.message };
+    }
+    if (action === 'login') {
+      const r = await login({ email: value('email'), password: form.elements.password.value });
+      return r.ok ? { next: r.data.profile_complete ? '/me/' : '/profile/' } : { error: r.message };
+    }
+    // profile: save the details, then each document in its own request (keeps every request small).
+    const body = {
+      phone: normalizePhone(value('phone')), college: value('college'), city: value('city'), state: value('state'),
+      gender: value('gender') || undefined, current_year: value('current_year') || undefined,
+      referral_code: value('referralCode') || undefined,
+    };
+    const r = await createProfile(body);
+    // PROFILE_EXISTS: saved on an earlier try whose upload failed, so carry on with the documents.
+    if (!r.ok && r.code !== 'PROFILE_EXISTS') return { error: r.message };
+    for (const [name, kind] of DOCUMENTS) {
+      const file = form.elements[name]?.files?.[0];
+      if (!file) continue;
+      say(`Uploading ${kind === 'govt_id' ? 'Govt. ID' : 'College ID'}…`);
+      const u = await uploadDocument(kind, file);
+      if (!u.ok) return { error: `Profile saved, but the ${kind === 'govt_id' ? 'Govt. ID' : 'College ID'} upload failed: ${u.message}` };
+    }
+    return { next: '/me/' };
+  }
+
   on(form, 'submit', async (e) => {
     e.preventDefault();
     say('');
     const bad = inputs.filter((i) => !check(i));
     if (bad.length) { bad[0].focus(); say('Fix the highlighted fields.', 'error'); return; }
     btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
-    let body;
-    if (action === 'profile') body = new FormData(form);
-    else { body = Object.fromEntries(new FormData(form)); delete body.confirmPassword; }
-    const res = await submitAccount(action, body);
+    const res = await submit();
     btn.removeAttribute('aria-busy'); btn.disabled = false;
-    if (!res.ok) { say(res.error, res.error === ACCOUNTS_CLOSED_MESSAGE ? '' : 'error'); return; }
+    if (res.error) { say(res.error, 'error'); return; }
     say(DONE[action], 'ok');
-    setTimeout(() => navigate(NEXT[action]), 900);
+    setTimeout(() => navigate(res.next), 900);
   });
 
+  if (action === 'profile' && !sessionHints().loggedIn) say('Sign in first, then complete your profile here.', 'error');
+
   const google = document.querySelector('[data-google]');
-  if (google && google.getAttribute('href') === '#') on(google, 'click', (e) => { e.preventDefault(); say(ACCOUNTS_CLOSED_MESSAGE); });
+  if (google && google.getAttribute('href') === '#') on(google, 'click', (e) => { e.preventDefault(); say('Google sign-in is not available right now.'); });
 
   return () => cleanups.forEach((f) => f());
 }
