@@ -22,6 +22,14 @@ function group(events) {
     .map(([day, list]) => [day, list.sort((a, b) => (a.start_time ? Date.parse(a.start_time) : Infinity) - (b.start_time ? Date.parse(b.start_time) : Infinity) || a.id - b.id)]);
 }
 
+/** "Solo", "Team of 4", "Team of 2–5", or just "Team event" while the backend has no sizes (it sends 0). */
+function teamLabel(e) {
+  if (!e.team_event) return 'Solo';
+  const min = Number(e.min_team_size) || 0, max = Number(e.max_team_size) || 0;
+  if (!min || !max) return 'Team event';
+  return min === max ? `Team of ${min}` : `Team of ${min}–${max}`;
+}
+
 function slot(e, links) {
   const li = el('li', 'slot');
   li.style.setProperty('--cat', colorFor(e.event_type));
@@ -43,8 +51,7 @@ function slot(e, links) {
   h.append(el('span', 'now-tag', 'Live'));
   const href = links[e.name.toLowerCase()];
   if (href) { const a = el('a'); a.href = href; a.append(h); body.append(a); } else body.append(h);
-  const team = e.team_event ? `Team of ${e.min_team_size}–${e.max_team_size}` : 'Solo';
-  body.append(el('p', null, [e.event_type, e.subtitle, team].filter(Boolean).join(' · ')));
+  body.append(el('p', null, [e.event_type, e.subtitle, teamLabel(e)].filter(Boolean).join(' · ')));
 
   li.append(when, el('span', 'slot-dot'), body);
   li.querySelector('.slot-dot').setAttribute('aria-hidden', 'true');
