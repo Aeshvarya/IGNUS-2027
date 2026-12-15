@@ -2,7 +2,7 @@
 /**
  * Player dashboard, shown after registration and on sign-in: your class and character, your pass
  * (3D, flips to the entry QR) and the events you registered for, by fest day, with picks for your class.
- * Data: GET {API}/me (see src/lib/api). No backend → signed-out state; /me/?demo → sample data.
+ * Data: GET {API}/api/accounts/me/ (src/lib/api/accounts.ts). Signed out → sign-in prompt; /me/?demo → sample data.
  * Rendering: runtime/pages/me.js, from the JSON blocks below.
  */
 import { getCollection } from 'astro:content';
@@ -33,7 +33,7 @@ const DATA = {
     return list.map((e) => ({
       ...e, club, avatar: it.data.avatar, blurb: it.data.blurb,
       walkIn: it.data.section === 'informal',
-      register: it.data.section === 'informal' ? null : registerHref({ slug: e.id, registerUrl: it.data.events.length ? null : it.data.registerUrl }),
+      register: it.data.section === 'informal' ? null : registerHref({ slug: it.id, registerUrl: it.data.events.length ? null : it.data.registerUrl }),
     }));
   }),
   colors: Object.fromEntries(AVATAR_KEYS.map((k) => [k, AVATARS[k].color])),
@@ -118,6 +118,7 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
         <h2 class="me-h2" id="me-recs-h">Picked for <span data-me-recs-cls></span></h2>
         <div class="me-rec-grid" data-me-recs></div>
       </section>
+      <p class="me-logout"><button type="button" class="btn btn-ghost" data-me-logout>Log out</button></p>
       <p class="me-demo label" data-me-demo hidden>Sample data (demo mode). Changes stay on this device. <button type="button" data-me-reset>Reset demo</button></p>
     </div>
   </div>

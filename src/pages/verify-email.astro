@@ -1,0 +1,34 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/auth.css';
+import '../styles/quest.css';
+---
+
+<Base page="verify-email" title="Verify your email" description="Verify the email address for your IGNUS ’27 account.">
+  <section class="quest" aria-labelledby="verify-title">
+    <div class="quest-panel verify-panel">
+      <h1 class="quest-title" id="verify-title">Verify your email</h1>
+      <p class="quest-lede">Enter the 6-digit code sent to your email. Check your spam folder if it hasn’t arrived.</p>
+
+      <form class="auth-form quest-form" data-auth-form="verify-email" method="post" novalidate>
+        <label class="field">
+          <input type="text" name="code" placeholder=" " inputmode="numeric" autocomplete="one-time-code" minlength="6" maxlength="6" required>
+          <span>Verification code</span>
+          <small class="field-err"></small>
+        </label>
+        <button class="btn btn-primary quest-go" type="submit">Verify email</button>
+        <button class="btn" type="button" data-auth-resend>Send a new code</button>
+        <p class="auth-msg" data-auth-msg role="status" aria-live="polite" hidden></p>
+      </form>
+
+      <p class="quest-alt"><a href="/signup/">Start over</a> · <a href="/login/">Back to sign in</a></p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .verify-panel {
+    width: min(100%, 34rem);
+    margin-inline: auto;
+  }
+</style>

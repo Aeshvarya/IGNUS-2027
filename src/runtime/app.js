@@ -9,6 +9,7 @@ import { mountGeneric } from './pages/generic.js';
 import { mountMotion, mountCountdowns, initCursor } from './motion.js';
 import { initTransitions } from './transition.js';
 import { sound } from '../audio/sound.js';
+import { sessionHints } from '../lib/api/accounts.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -70,8 +71,19 @@ function ensureWorld() {
   return worldLoading;
 }
 
+/** Register buttons become a link to your profile once signed in (from the backend's readable LoggedIn cookie). */
+function syncSession() {
+  const { loggedIn, profileComplete } = sessionHints();
+  document.querySelectorAll('[data-register]').forEach((a) => {
+    if (!a.dataset.signedOutHref) { a.dataset.signedOutHref = a.getAttribute('href') || '/signup/'; a.dataset.signedOutText = a.textContent || 'Register'; }
+    a.setAttribute('href', loggedIn ? (profileComplete ? '/me/' : '/profile/') : a.dataset.signedOutHref);
+    a.textContent = loggedIn ? (profileComplete ? 'My profile' : 'Finish profile') : a.dataset.signedOutText;
+  });
+}
+
 function mountPage() {
   controller?.destroy();
+  syncSession();
   const page = document.body.dataset.page || 'home';
   controller = page === 'home' ? mountHome(app) : mountGeneric(app, page);
   if (page !== 'home') sound.setRealm(document.body.dataset.realm === 'ordinary' ? 'ordinary' : 'shift');

@@ -1,6 +1,6 @@
 import { mountAuth } from './auth.js';
 import { state, setAvatar } from '../state.js';
-import { AVATARS, AVATAR_KEYS } from '../../config/site';
+import { AVATARS, AVATAR_KEYS } from '../../config/site.js';
 import { mountAvatarArt } from '../avatar-art.js';
 
 /**

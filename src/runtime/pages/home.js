@@ -1,4 +1,4 @@
-import { AVATARS } from '../../config/site';
+import { AVATARS } from '../../config/site.js';
 import { state, setAvatar, avatarName } from '../state.js';
 import { mountAvatarArt } from '../avatar-art.js';
 

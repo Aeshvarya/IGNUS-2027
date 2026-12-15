@@ -12,7 +12,7 @@ if (!process.env.SITE_URL && process.argv.includes('build')) {
 /** /backend → the IGNUS API. BACKEND_ORIGIN points it elsewhere (a local backend or a mock). */
 const backendProxy = {
   '/backend': {
-    target: process.env.BACKEND_ORIGIN || 'https://ignus27-ymbc.onrender.com',
+    target: process.env.BACKEND_ORIGIN || 'https://ignus27-euxr.onrender.com',
     changeOrigin: true,
     rewrite: (/** @type {string} */ path) => path.replace(/^\/backend/, ''),
   },
@@ -34,8 +34,6 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   vite: {
-    // Same path as the /backend rewrite in vercel.json, so dev and production call the API alike.
-    server: { proxy: backendProxy },
     plugins: [handoffPreview()],
     build: {
       target: 'es2022',
