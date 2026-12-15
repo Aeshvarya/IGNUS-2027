@@ -22,15 +22,15 @@ const reg = registerHref();
   </nav>
 </header>
 
-<dialog class="pause" id="pause" aria-labelledby="pause-title">
+<dialog class="pause" id="pause" aria-labelledby="pause-title" data-lenis-prevent>
   <div class="pause-inner">
     <div class="pause-head">
       <h2 class="pause-title" id="pause-title">Paused</h2>
       <button class="pause-close" type="button" data-menu-close aria-label="Close menu">Esc</button>
     </div>
-    <nav aria-label="All pages">
+    <nav class="pause-nav" aria-label="All pages">
       <ul class="pause-list">
-        {MENU.map((n, i) => (
+        {MENU.filter((n) => n.href !== '/login/').map((n, i) => (
           <li>
             <a href={n.href} aria-current={isCurrent(n.href) ? 'page' : undefined} data-menu-link>
               <span class="num">{String(i + 1).padStart(2, '0')}</span>
@@ -41,9 +41,14 @@ const reg = registerHref();
         ))}
       </ul>
     </nav>
-    <div class="pause-opts">
-      <button class="opt" type="button" data-lite-toggle aria-pressed="false"><span class="pip" aria-hidden="true"></span>Lite mode</button>
-      <button class="opt" type="button" data-sound-toggle aria-pressed="false"><span class="pip" aria-hidden="true"></span>Sound</button>
+    <div class="pause-footer">
+      <div class="pause-opts">
+        <button class="opt" type="button" data-lite-toggle aria-pressed="false"><span class="pip" aria-hidden="true"></span>Lite mode</button>
+        <button class="opt" type="button" data-sound-toggle aria-pressed="false"><span class="pip" aria-hidden="true"></span>Sound</button>
+        <a class="opt pause-auth" href="/login/" aria-current={isCurrent('/login/') ? 'page' : undefined} data-menu-login data-menu-link>Log in</a>
+        <button class="opt pause-auth" type="button" data-menu-logout hidden>Log out</button>
+      </div>
+      <p class="pause-status" data-menu-status role="status" hidden></p>
     </div>
   </div>
 </dialog>

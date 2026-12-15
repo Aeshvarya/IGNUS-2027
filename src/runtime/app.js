@@ -9,7 +9,7 @@ import { mountGeneric } from './pages/generic.js';
 import { mountMotion, mountCountdowns, initCursor } from './motion.js';
 import { initTransitions } from './transition.js';
 import { sound } from '../audio/sound.js';
-import { sessionHints } from '../lib/api/accounts.js';
+import { logout, sessionHints } from '../lib/api/accounts.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -71,7 +71,7 @@ function ensureWorld() {
   return worldLoading;
 }
 
-/** Register buttons become a link to your profile once signed in (from the backend's readable LoggedIn cookie). */
+/** Refresh the account controls from the backend’s readable session hint. */
 function syncSession() {
   const { loggedIn, profileComplete } = sessionHints();
   document.querySelectorAll('[data-register]').forEach((a) => {
@@ -79,6 +79,10 @@ function syncSession() {
     a.setAttribute('href', loggedIn ? (profileComplete ? '/me/' : '/profile/') : a.dataset.signedOutHref);
     a.textContent = loggedIn ? (profileComplete ? 'My profile' : 'Finish profile') : a.dataset.signedOutText;
   });
+  const menuLogin = document.querySelector('[data-menu-login]');
+  const menuLogout = document.querySelector('[data-menu-logout]');
+  if (menuLogin) menuLogin.hidden = loggedIn;
+  if (menuLogout) menuLogout.hidden = !loggedIn;
 }
 
 function mountPage() {
@@ -130,7 +134,35 @@ const app = {
   },
 };
 
-function openMenu() { const d = document.getElementById('pause'); if (d && !d.open) { d.showModal(); lenis?.stop(); sound.blip(660); syncSoundButton(); } }
+function openMenu() {
+  const dialog = document.getElementById('pause');
+  if (!dialog || dialog.open) return;
+  syncSession();
+  dialog.showModal();
+  lenis?.stop();
+  sound.blip(660);
+  syncSoundButton();
+}
+
+async function logOutFromMenu(button) {
+  if (button.disabled) return;
+  const status = button.closest('dialog').querySelector('[data-menu-status]');
+  button.disabled = true;
+  button.textContent = 'Logging out…';
+  status.hidden = true;
+  const result = await logout();
+  button.disabled = false;
+  button.textContent = 'Log out';
+  if (!result.ok) {
+    status.textContent = result.message;
+    status.hidden = false;
+    return;
+  }
+  syncSession();
+  closeMenu();
+  navigate('/login/');
+}
+
 function syncSoundButton() { document.querySelectorAll('[data-sound-toggle]').forEach((b) => { b.hidden = false; b.setAttribute('aria-pressed', String(sound.on)); }); }
 function closeMenu() { document.getElementById('pause')?.close(); }
 
@@ -161,6 +193,8 @@ function bindGlobalUI() {
     const t = e.target instanceof Element ? e.target : null;
     if (!t) return;
     if (t.closest('[data-menu-open]')) { openMenu(); return; }
+    const logoutButton = t.closest('[data-menu-logout]');
+    if (logoutButton) { void logOutFromMenu(logoutButton); return; }
     if (t.closest('[data-menu-close]') || t.closest('[data-menu-link]')) { closeMenu(); return; }
     if (t.closest('[data-sound-toggle]')) {
       soundPref = !sound.on;
