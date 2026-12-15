@@ -34,8 +34,6 @@ export default defineConfig({
   },
   devToolbar: { enabled: false },
   vite: {
-    // Same path as the /backend rewrite in vercel.json, so dev and production call the API alike.
-    server: { proxy: backendProxy },
     plugins: [handoffPreview()],
     build: {
       target: 'es2022',
