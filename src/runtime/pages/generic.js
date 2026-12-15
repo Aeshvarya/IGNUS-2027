@@ -20,6 +20,7 @@ const PAGE_UI = {
   schedule: mountSchedule,
   login: mountQuest,
   signup: mountQuest,
+  'verify-email': mountAuth,
   profile: mountAuth,
   me: mountMe,
   ca: mountCa,

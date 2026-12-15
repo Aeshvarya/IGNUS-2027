@@ -7,6 +7,7 @@ export type UserResponse = {
   first_name: string;
   last_name: string;
   profile_complete: boolean;
+  email_verified: boolean;
   city: string;
   state: string;
 };
@@ -29,7 +30,7 @@ export type DocumentKind = 'govt_id' | 'college_id';
 
 /** GET /api/accounts/me/: everything the dashboard shows. profile and pass are null until they exist. */
 export type MeResponse = {
-  user: { email: string; first_name: string; last_name: string; profile_complete: boolean; is_google: boolean };
+  user: { email: string; first_name: string; last_name: string; profile_complete: boolean; email_verified: boolean; is_google: boolean };
   profile: null | {
     registration_code: string; phone: string; gender: string; current_year: string;
     college: string; city: string; state: string; is_ca: boolean; has_govt_id: boolean; has_college_id: boolean;
@@ -46,8 +47,16 @@ export type MeResponse = {
   }>;
 };
 
-export function register(body: RegisterBody): Promise<ApiResult<UserResponse>> {
+export function register(body: RegisterBody): Promise<ApiResult<{ verification_required: boolean }>> {
   return request('/api/accounts/register/', { method: 'POST', body, session: true });
+}
+
+export function verifyEmail(code: string): Promise<ApiResult<UserResponse>> {
+  return request('/api/accounts/verify-email/', { method: 'POST', body: { code }, session: true });
+}
+
+export function resendVerification(): Promise<ApiResult<{ verification_required: boolean }>> {
+  return request('/api/accounts/resend-verification/', { method: 'POST', body: {}, session: true });
 }
 
 export function login(body: LoginBody): Promise<ApiResult<UserResponse>> {

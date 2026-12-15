@@ -1,10 +1,10 @@
 import { navigate } from 'astro:transitions/client';
-import { register, login, createProfile, uploadDocument, sessionHints } from '../../lib/api/accounts';
+import { register, verifyEmail, resendVerification, login, createProfile, uploadDocument, sessionHints } from '../../lib/api/accounts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE = 5 * 1024 * 1024;
 const FILE_TYPES = /^(image\/(jpeg|png|webp)|application\/pdf)$/;
-const DONE = { signup: 'Account created. Next: your player profile.', login: 'Welcome back, player.', profile: 'Profile saved. You are in the circle.' };
+const DONE = { signup: 'Verification code sent.', 'verify-email': 'Email verified.', login: 'Welcome back, player.', profile: 'Profile saved. You are in the circle.' };
 /** Profile file inputs and the document kind the backend stores them as. */
 const DOCUMENTS = [['govtId', 'govt_id'], ['collegeId', 'college_id']];
 
@@ -30,11 +30,12 @@ export function mountAuth() {
   const errEl = (input) => input.closest('.field')?.querySelector('.field-err') || form.querySelector(`[data-err-for="${input.name}"]`);
 
   function check(input) {
-    const v = input.type === 'file' ? input.files : input.value.trim();
+    const v = input.type === 'file' ? input.files : input.type === 'password' ? input.value : input.value.trim();
     let e = '';
     if (input.required && (input.type === 'file' ? !v.length : !v)) e = input.type === 'file' ? 'Please upload a file.' : 'This field is required.';
     else if (input.type === 'email' && v && !EMAIL.test(v)) e = 'Enter a valid email address.';
     else if (input.minLength > 0 && v && v.length < input.minLength) e = `Use at least ${input.minLength} characters.`;
+    else if (input.name === 'code' && !/^\d{6}$/.test(v)) e = 'Enter the 6-digit code.';
     else if (input.dataset.match && v !== form.elements[input.dataset.match].value) e = 'Passwords do not match.';
     else if (input.type === 'tel' && v && normalizePhone(v).length !== 10) e = 'Enter a 10-digit mobile number.';
     else if (input.type === 'file' && v.length) {
@@ -64,7 +65,11 @@ export function mountAuth() {
   async function submit() {
     if (action === 'signup') {
       const r = await register({ email: value('email'), password: form.elements.password.value, first_name: value('firstName'), last_name: value('lastName') });
-      return r.ok ? { next: '/profile/' } : { error: r.message };
+      return r.ok ? { next: '/verify-email/' } : { error: r.message };
+    }
+    if (action === 'verify-email') {
+      const r = await verifyEmail(value('code'));
+      return r.ok ? { next: r.data.profile_complete ? '/me/' : '/profile/' } : { error: r.message };
     }
     if (action === 'login') {
       const r = await login({ email: value('email'), password: form.elements.password.value });
@@ -89,23 +94,41 @@ export function mountAuth() {
     return { next: '/me/' };
   }
 
+  const resend = form.querySelector('[data-auth-resend]');
+  const busy = (active) => {
+    btn.disabled = active;
+    if (resend) resend.disabled = active;
+    form.toggleAttribute('aria-busy', active);
+  };
+
+  if (resend) on(resend, 'click', async () => {
+    busy(true);
+    say('Sending a new code…');
+    const result = await resendVerification();
+    busy(false);
+    if (!result.ok) { say(result.message, 'error'); return; }
+    form.elements.code.value = '';
+    form.elements.code.focus();
+    say('A new verification code was sent.', 'ok');
+  });
+
   on(form, 'submit', async (e) => {
     e.preventDefault();
     say('');
     const bad = inputs.filter((i) => !check(i));
     if (bad.length) { bad[0].focus(); say('Fix the highlighted fields.', 'error'); return; }
-    btn.setAttribute('aria-busy', 'true'); btn.disabled = true;
+    busy(true);
     const res = await submit();
-    btn.removeAttribute('aria-busy'); btn.disabled = false;
-    if (res.error) { say(res.error, 'error'); return; }
+    if (res.error) { busy(false); say(res.error, 'error'); return; }
     say(DONE[action], 'ok');
     setTimeout(() => navigate(res.next), 900);
   });
 
   if (action === 'profile' && !sessionHints().loggedIn) say('Sign in first, then complete your profile here.', 'error');
 
-  const google = document.querySelector('[data-google]');
-  if (google && google.getAttribute('href') === '#') on(google, 'click', (e) => { e.preventDefault(); say('Google sign-in is not available right now.'); });
+  if (action === 'login' && new URLSearchParams(window.location.search).get('google') === 'failed') {
+    say('Google sign-in could not be completed. Try again or sign in with your email and password.', 'error');
+  }
 
   return () => cleanups.forEach((f) => f());
 }
