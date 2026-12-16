@@ -1,19 +1,166 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Footer from '../components/Footer.astro';
+import leadership from '../content/festival-leadership.json';
 import '../styles/pages.css';
 
+const verticals = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+const totalMembers = verticals.reduce((count, entry) => count + entry.data.heads.length, 0) + leadership.chiefs.length + leadership.coordinators.length;
+const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
 ---
-<Base page="team" title="Team" description="The students behind IGNUS '27 at IIT Jodhpur.">
+<Base page="team" title="Team" description="Meet the vertical heads building IGNUS '27 at IIT Jodhpur.">
   <div class="page-scrim" aria-hidden="true"></div>
-  <div class="page">
-    <PageHero kicker="Game masters" sticker="s-paper" title="The team" lede="The students who build the magic circle every year." />
-    <div data-live-directory="team">
-      <p class="pass-live-state" data-directory-state role="status" aria-live="polite">Loading core team…</p>
-      <button class="btn btn-ghost" type="button" data-directory-retry hidden>Retry</button>
-      <div data-directory-content></div>
-    </div>
+  <div class="page team-page">
+    <PageHero kicker="The people behind the shift" sticker="s-paper" title="Meet the team" lede="Meet the people bringing every part of IGNUS '27 to life. Choose a group or search for someone by name.">
+      <p class="team-total"><strong>{totalMembers}</strong> people <span aria-hidden="true">·</span> <strong>{verticals.length}</strong> verticals</p>
+    </PageHero>
+
+    <section class="team-directory" aria-label="IGNUS vertical heads" data-team-directory>
+      <div class="team-tools">
+        <label class="team-search-label" for="team-search">Find a person</label>
+        <input id="team-search" class="team-search" type="search" placeholder="Search names or verticals" autocomplete="off" data-team-search />
+      <p class="team-result-count" data-team-count aria-live="polite">Showing all groups</p>
+      </div>
+
+      <nav class="team-filters" aria-label="Filter team groups">
+        <button class="team-filter" type="button" aria-pressed="true" data-team-filter="all">All groups <span>{totalMembers}</span></button>
+        <button class="team-filter" type="button" aria-pressed="false" data-team-filter="festival-chiefs" aria-controls="team-festival-chiefs">Festival Chiefs <span>{leadership.chiefs.length}</span></button>
+        <button class="team-filter" type="button" aria-pressed="false" data-team-filter="festival-coordinators" aria-controls="team-festival-coordinators">Festival Coordinators <span>{leadership.coordinators.length}</span></button>
+        {verticals.map((entry) => (
+          <button class="team-filter" type="button" aria-pressed="false" data-team-filter={entry.id} aria-controls={`team-${entry.id}`}>
+            {entry.data.vertical}<span>{entry.data.heads.length}</span>
+          </button>
+        ))}
+      </nav>
+
+      <p class="team-no-results" data-team-empty hidden>No matching names. Try another search.</p>
+
+      <div class="team-verticals" data-team-verticals>
+        {[
+          { id: 'festival-chiefs', title: 'Festival Chiefs', role: 'Festival Chief', people: leadership.chiefs },
+          { id: 'festival-coordinators', title: 'Festival Coordinators', role: 'Festival Coordinator', people: leadership.coordinators },
+        ].map((group) => (
+          <section class="team-vertical panel-ink" id={`team-${group.id}`} aria-labelledby={`team-title-${group.id}`} data-team-section={group.id} data-team-name={group.title.toLowerCase()}>
+            <header class="team-vertical-head">
+              <div><p class="label">IGNUS '27</p><h2 id={`team-title-${group.id}`} class="section-title">{group.title}</h2></div>
+              <span class="team-vertical-count">{group.people.length} {group.people.length === 1 ? 'person' : 'people'}</span>
+            </header>
+            <ul class="team-head-grid">
+              {group.people.map((name, index) => (
+                <li class="team-head-card" data-team-person={name.toLowerCase()}>
+                  <div class="team-head-placeholder" style={`--head-color: var(${['--rani', '--portal', '--saffron', '--jodhpur', '--acid'][index % 5]})`} aria-hidden="true">
+                    <span>{initials(name)}</span><small>Photo placeholder</small>
+                  </div>
+                  <div class="team-head-copy"><span class="team-role">{group.role}</span><h3>{name}</h3></div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        {verticals.map((entry) => (
+          <section class="team-vertical panel-ink" id={`team-${entry.id}`} aria-labelledby={`team-title-${entry.id}`} data-team-section={entry.id} data-team-name={entry.data.vertical.toLowerCase()}>
+            <header class="team-vertical-head">
+              <div>
+                <p class="label">Vertical {String(entry.data.order).padStart(2, '0')}</p>
+                <h2 id={`team-title-${entry.id}`} class="section-title">{entry.data.vertical}</h2>
+              </div>
+              <span class="team-vertical-count">{entry.data.heads.length} {entry.data.heads.length === 1 ? 'head' : 'heads'}</span>
+            </header>
+            <ul class="team-head-grid">
+              {entry.data.heads.map((name, index) => (
+                <li class="team-head-card" data-team-person={name.toLowerCase()}>
+                  <div class="team-head-placeholder" style={`--head-color: var(${['--rani', '--portal', '--saffron', '--jodhpur', '--acid'][index % 5]})`} aria-hidden="true">
+                    <span>{initials(name)}</span>
+                    <small>Photo placeholder</small>
+                  </div>
+                  <div class="team-head-copy">
+                    <span class="team-role">Vertical head</span>
+                    <h3>{name}</h3>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </section>
   </div>
   <Footer />
 </Base>
+
+<script>
+  function setupTeamDirectory() {
+    const root = document.querySelector('[data-team-directory]');
+    if (!root || root.getAttribute('data-mounted') === 'true') return;
+    root.setAttribute('data-mounted', 'true');
+
+    const search = root.querySelector('[data-team-search]');
+    const buttons = [...root.querySelectorAll('[data-team-filter]')];
+    const sections = [...root.querySelectorAll('[data-team-section]')];
+    const count = root.querySelector('[data-team-count]');
+    const empty = root.querySelector('[data-team-empty]');
+    let activeVertical = 'all';
+
+    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const cards = [...root.querySelectorAll('.team-head-card')];
+      const revealObserver = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.dataset.revealed = 'true';
+          observer.unobserve(entry.target);
+        }
+      }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+      cards.forEach((card, index) => {
+        card.dataset.reveal = 'true';
+        card.style.setProperty('--reveal-delay', `${(index % 4) * 55}ms`);
+        revealObserver.observe(card);
+      });
+    }
+
+    function update() {
+      const query = search.value.trim().toLocaleLowerCase();
+      let shownSections = 0;
+      let shownMembers = 0;
+
+      for (const section of sections) {
+        const verticalMatches = activeVertical === 'all' || section.dataset.teamSection === activeVertical;
+        const nameMatches = !query || section.dataset.teamName.includes(query);
+        let visibleMembers = 0;
+        for (const head of section.querySelectorAll('[data-team-person]')) {
+          const matches = nameMatches || head.dataset.teamPerson.includes(query);
+          head.hidden = !matches;
+          if (matches) visibleMembers++;
+        }
+        const visible = verticalMatches && nameMatches && (!query || visibleMembers > 0);
+        section.hidden = !visible;
+        if (visible) {
+          shownSections++;
+          shownMembers += visibleMembers;
+        }
+      }
+
+      for (const button of buttons) button.setAttribute('aria-pressed', String(button.dataset.teamFilter === activeVertical));
+      count.textContent = query
+        ? `${shownMembers} ${shownMembers === 1 ? 'person' : 'people'} in ${shownSections} ${shownSections === 1 ? 'group' : 'groups'}`
+        : activeVertical === 'all'
+          ? `Showing all ${shownSections} groups · ${shownMembers} people`
+          : `Showing ${shownMembers} ${shownMembers === 1 ? 'person' : 'people'}`;
+      empty.hidden = shownMembers > 0;
+    }
+
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        activeVertical = button.dataset.teamFilter;
+        update();
+      });
+    }
+    search.addEventListener('input', update);
+    update();
+  }
+
+  document.addEventListener('astro:page-load', setupTeamDirectory);
+  setupTeamDirectory();
+</script>
