@@ -17,8 +17,8 @@ import '../styles/pages.css';
     </div>
     <section class="panel-ink">
       <h2 class="section-title">Partner with IGNUS</h2>
-      <p class="page-lede">Put your brand in front of thousands of students across four days.{SITE.email ? ' Write to us and we will send the deck.' : ' Sponsorship contacts will be listed here.'}</p>
-      {SITE.email && <div class="actions"><a class="btn btn-primary" href={`mailto:${SITE.email}?subject=Sponsoring IGNUS '27`}>Get the deck</a></div>}
+      <p class="page-lede">Put your brand in front of thousands of students across three days.{SITE.prEmail ? ' Write to us and we will send the deck.' : ' Sponsorship contacts will be listed here.'}</p>
+      {SITE.prEmail && <div class="actions"><a class="btn btn-primary" href={`mailto:${SITE.prEmail}?subject=Sponsoring IGNUS '27`}>Get the deck</a></div>}
     </section>
   </div>
   <Footer />

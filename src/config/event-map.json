@@ -1,258 +1,320 @@
 {
-  "_about": "Design event name -> live backend event. 'live' is the exact name the API expects, 'category' its category reference_name. Registration stays disabled until 'confirmed' is true. Check against the API with: node scripts/check-event-map.mjs [api-base] [--write]",
+  "_about": "Brochure catalogue. Registration checks the listed event name and category against the API before enabling the action.",
   "events": {
+    "Antarang": {
+      "card": "antarang",
+      "live": "Fashion Show",
+      "category": "flagship",
+      "confirmed": true,
+      "prize": 300000,
+      "prizeCash": 65000,
+      "fee": 3999,
+      "alternate": "Antarang"
+    },
     "Nrityansh": {
       "card": "nrityansh",
-      "live": "Nrityansh",
+      "live": "Group Dance",
       "category": "flagship",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 150000,
+      "prizeCash": 50000,
+      "fee": 2999,
+      "alternate": "Nrityansh"
     },
     "Aayaam": {
       "card": "aayaam",
       "live": "Nukkad",
-      "alternate": "Aayaam",
       "category": "flagship",
-      "confirmed": true
-    },
-    "Antarang": {
-      "card": "antarang",
-      "live": "Antarang",
-      "category": "flagship",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 125000,
+      "prizeCash": 25000,
+      "fee": 1499,
+      "alternate": "Aayaam"
     },
     "Clash of Bands": {
       "card": "clash-of-bands",
       "live": "Clash of Bands",
       "category": "flagship",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 150000,
+      "prizeCash": 50000,
+      "fee": 2999
+    },
+    "IGMUN": {
+      "card": "igmun",
+      "live": "IGMUN",
+      "category": "flagship",
+      "confirmed": false,
+      "prize": 125000,
+      "prizeCash": 30000,
+      "feeNote": "₹599 for school students · ₹1,299 for non-school students"
     },
     "Solo Dance": {
       "card": "dance",
       "live": "Dance Solo",
       "category": "dance",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 30000,
+      "prizeCash": 10000
     },
     "Duet Dance": {
       "card": "dance",
       "live": "Dance Duet",
       "category": "dance",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 50000,
+      "prizeCash": 20000
     },
     "Street Battle": {
       "card": "dance",
       "live": "Street Battle",
       "category": "dance",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 20000,
+      "prizeCash": 5000
     },
     "Solo Singing": {
       "card": "music",
       "live": "Music Solo",
       "category": "music",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 30000,
+      "prizeCash": 8000
     },
-    "Pair on Stage": {
+    "Music Duet": {
       "card": "music",
-      "live": "Pair on Stage",
+      "live": "Music Duet",
       "category": "music",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 50000,
+      "prizeCash": 15000
     },
     "Rap Battle": {
       "card": "music",
       "live": "Rap",
       "category": "music",
-      "confirmed": true
-    },
-    "DJ Battle": {
-      "card": "music",
-      "live": "DJ Battle",
-      "category": "music",
-      "confirmed": false
-    },
-    "Lollapalooza": {
-      "card": "music",
-      "live": "Lollapalooza",
-      "category": "music",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 20000,
+      "prizeCash": 2500
     },
     "Stage Play": {
       "card": "drama",
       "live": "Stage Play",
       "category": "drama",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 20000,
+      "prizeCash": 12000
     },
     "Mono Act": {
       "card": "drama",
       "live": "Mono Acting",
       "category": "drama",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 25000,
+      "prizeCash": 6000
     },
     "Mime": {
       "card": "drama",
       "live": "Mime",
       "category": "drama",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 15000,
+      "prizeCash": 8000
     },
     "Face Painting": {
       "card": "fine-arts",
       "live": "Face Painting",
       "category": "art",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 9000,
+      "prizeCash": 1500
     },
     "T-Shirt Painting": {
       "card": "fine-arts",
       "live": "T-Shirt Painting",
       "category": "art",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 9000,
+      "prizeCash": 1500
     },
     "Charcoal Painting": {
       "card": "fine-arts",
       "live": "Charcoal Painting",
       "category": "art",
-      "confirmed": true
-    },
-    "Graffiti Walls": {
-      "card": "fine-arts",
-      "live": "Graffiti Walls",
-      "category": "art",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 12000,
+      "prizeCash": 5000
     },
     "Doodling": {
       "card": "fine-arts",
       "live": "Doodling",
       "category": "art",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 10000
     },
     "Rapido": {
       "card": "fine-arts",
       "live": "Rapido",
-      "category": "digital-art",
-      "confirmed": true
-    },
-    "Digital Art": {
-      "card": "fine-arts",
-      "live": "Digital Art",
-      "category": "digital-art",
-      "confirmed": false
+      "category": "art",
+      "confirmed": true,
+      "prize": 5000
     },
     "Photoshop Battle": {
       "card": "fine-arts",
       "live": "Photoshop Battle",
       "category": "digital-art",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 15000,
+      "prizeCash": 2000
     },
-    "Creative Writing": {
+    "Word Games": {
       "card": "literature",
-      "live": "Creative Writing",
+      "live": "Word Games",
       "category": "literature",
-      "confirmed": false
-    },
-    "Slam Poetry (English)": {
-      "card": "literature",
-      "live": "Slam Poetry - Hindi or English",
-      "category": "literature",
-      "confirmed": true
-    },
-    "Slam Poetry (Hindi/Urdu)": {
-      "card": "literature",
-      "live": "Slam Poetry - Hindi or English",
-      "category": "literature",
-      "confirmed": true
-    },
-    "3v3 Debate": {
-      "card": "literature",
-      "live": "3v3 Debate",
-      "category": "literature",
-      "confirmed": false
-    },
-    "JAM": {
-      "card": "literature",
-      "live": "JAM",
-      "category": "literature",
-      "confirmed": true
-    },
-    "Pun Wars": {
-      "card": "literature",
-      "live": "Pun",
-      "category": "literature",
-      "confirmed": true
-    },
-    "Stand-up Comedy": {
-      "card": "literature",
-      "live": "Standup Comedy",
-      "category": "literature",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 8000,
+      "prizeCash": 3000
     },
     "Scrabble": {
       "card": "literature",
       "live": "Scrabble",
       "category": "literature",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 7000,
+      "prizeCash": 2500
     },
-    "Cryptic Crossword": {
+    "Slam Poetry (English)": {
       "card": "literature",
-      "live": "Cryptic Crossword",
+      "live": "Slam Poetry - English",
       "category": "literature",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 12000,
+      "prizeCash": 4250
+    },
+    "Slam Poetry (Hindi)": {
+      "card": "literature",
+      "live": "Slam Poetry - Hindi",
+      "category": "literature",
+      "confirmed": true,
+      "prize": 12000,
+      "prizeCash": 4250
+    },
+    "Stand-up Comedy": {
+      "card": "literature",
+      "live": "Standup Comedy",
+      "category": "literature",
+      "confirmed": true,
+      "prize": 8000
+    },
+    "JAM": {
+      "card": "literature",
+      "live": "JAM",
+      "category": "literature",
+      "confirmed": true,
+      "prize": 7000,
+      "prizeCash": 2500
+    },
+    "Pun Wars": {
+      "card": "literature",
+      "live": "Pun",
+      "category": "literature",
+      "confirmed": true,
+      "prize": 7000,
+      "prizeCash": 2500
     },
     "General Quiz": {
       "card": "quizzes",
       "live": "General Quiz",
       "category": "quiz",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 18000,
+      "prizeCash": 7500
     },
     "TLC Quiz": {
       "card": "quizzes",
       "live": "TLC Quiz",
       "category": "quiz",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 12000,
+      "prizeCash": 4500
     },
     "Meme Quiz": {
       "card": "quizzes",
       "live": "Meme Quiz",
       "category": "quiz",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 12000,
+      "prizeCash": 5000
     },
     "Bollywood Quiz": {
       "card": "quizzes",
       "live": "Bollywood Quiz",
       "category": "quiz",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 12000,
+      "prizeCash": 5000
+    },
+    "Photostory": {
+      "card": "digital-media",
+      "live": "Photostory",
+      "category": "film",
+      "confirmed": true,
+      "submissionDeadline": "1 February 2027",
+      "prize": 10000,
+      "prizeCash": 2500
+    },
+    "Reel Making": {
+      "card": "digital-media",
+      "live": "Reel Making",
+      "category": "film",
+      "confirmed": true,
+      "prize": 5000
+    },
+    "Theme Photography": {
+      "card": "digital-media",
+      "live": "Themed Photography",
+      "category": "film",
+      "confirmed": true,
+      "prize": 10000,
+      "prizeCash": 2500
     },
     "Short Film Making": {
       "card": "digital-media",
       "live": "Short Film Making",
       "category": "film",
-      "confirmed": true
-    },
-    "Ignigy": {
-      "card": "digital-media",
-      "live": "Ignigy",
-      "category": "digital-art",
-      "confirmed": false
-    },
-    "Digital Arena": {
-      "card": "digital-media",
-      "live": "Digital Arena",
-      "category": "digital-art",
-      "confirmed": false
-    },
-    "Mr. & Ms. IGNUS": {
-      "card": "fashion-lifestyle",
-      "live": "Mr. and Miss. Ignus",
-      "category": "lifestyle",
-      "confirmed": true
-    },
-    "Cosplay": {
-      "card": "fashion-lifestyle",
-      "live": "Cosplay",
-      "category": "lifestyle",
-      "confirmed": false
+      "confirmed": true,
+      "prize": 15000,
+      "prizeCash": 4500
     },
     "Costume Design": {
       "card": "fashion-lifestyle",
       "live": "Costume Designing",
       "category": "lifestyle",
-      "confirmed": true
+      "confirmed": true,
+      "prize": 15000,
+      "prizeCash": 5000
+    },
+    "Mr. & Ms. IGNUS": {
+      "card": "fashion-lifestyle",
+      "live": "Mr. and Miss. Ignus",
+      "category": "lifestyle",
+      "confirmed": true,
+      "prize": 50000,
+      "prizeCash": 8000
+    },
+    "Dubsmash": {
+      "card": "fashion-lifestyle",
+      "live": "Dubsmash",
+      "category": "lifestyle",
+      "confirmed": true,
+      "prize": 5000
+    },
+    "Meme Making": {
+      "card": "fashion-lifestyle",
+      "live": "Meme Making",
+      "category": "lifestyle",
+      "confirmed": true,
+      "prize": 5000
     }
   }
 }

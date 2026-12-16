@@ -1,8 +1,114 @@
 [
-  { "id": "imperial-gold", "tier": "imperial", "lane": "gold", "name": "Imperial Gold", "price": "₹2,499", "mark": "*", "blurb": "All four days, with a place to stay.", "perks": ["Entire fest pass", "Gold Lane access", "Accommodation included", "Free access to all events (except flagship)"], "url": null, "highlight": false, "order": 1 },
-  { "id": "imperial-silver", "tier": "imperial", "lane": "silver", "name": "Imperial Silver", "price": "₹2,199", "mark": "*", "blurb": "All four days, with a place to stay.", "perks": ["Entire fest pass", "Silver Lane access", "Accommodation included", "Free access to all events (except flagship)"], "url": null, "highlight": false, "order": 2 },
-  { "id": "royal-gold", "tier": "royal", "lane": "gold", "name": "Royal Gold", "price": "₹1,199", "mark": "**", "blurb": "All four days, no accommodation.", "perks": ["Entire fest pass (only for Jodhpur residents or those not taking accommodation)", "Gold Lane access", "Free access to all events (except flagship)"], "url": null, "highlight": false, "order": 3 },
-  { "id": "royal-silver", "tier": "royal", "lane": "silver", "name": "Royal Silver", "price": "₹999", "mark": "**", "blurb": "All four days, no accommodation.", "perks": ["Entire fest pass (only for Jodhpur residents or those not taking accommodation)", "Silver Lane access", "Free access to all events (except flagship)"], "url": null, "highlight": false, "order": 4 },
-  { "id": "pronite-gold", "tier": "pronite", "lane": "gold", "name": "Gold Pronite Pass", "price": "₹599", "mark": "**", "blurb": "The last day and the closing night.", "perks": ["Last-day fest pass (only for Jodhpur residents)", "Gold Lane access", "Free access to participation in any event on the last day"], "url": null, "highlight": false, "order": 5 },
-  { "id": "pronite-silver", "tier": "pronite", "lane": "silver", "name": "Silver Pronite Pass", "price": "₹449", "mark": "**", "blurb": "The last day and the closing night.", "perks": ["Last-day fest pass (only for Jodhpur residents)", "Silver Lane access", "Free access to participation in any event on the last day"], "url": null, "highlight": false, "order": 6 }
+  {
+    "id": "imperial-gold",
+    "tier": "imperial",
+    "lane": "gold",
+    "name": "Imperial Gold",
+    "price": "₹2,499",
+    "mark": "*",
+    "blurb": "All three days, with accommodation and meals.",
+    "perks": [
+      "Entire fest pass",
+      "Gold Lane access",
+      "On-campus accommodation, subject to availability",
+      "Meals included",
+      "Registration for non-flagship events throughout the fest",
+      "Pronite, EDM and ProDay access"
+    ],
+    "url": null,
+    "highlight": false,
+    "order": 1
+  },
+  {
+    "id": "imperial-silver",
+    "tier": "imperial",
+    "lane": "silver",
+    "name": "Imperial Silver",
+    "price": "₹2,199",
+    "mark": "*",
+    "blurb": "All three days, with accommodation and meals.",
+    "perks": [
+      "Entire fest pass",
+      "Silver Lane access",
+      "On-campus accommodation, subject to availability",
+      "Meals included",
+      "Registration for non-flagship events throughout the fest",
+      "Pronite, EDM and ProDay access"
+    ],
+    "url": null,
+    "highlight": false,
+    "order": 2
+  },
+  {
+    "id": "royal-gold",
+    "tier": "royal",
+    "lane": "gold",
+    "name": "Royal Gold",
+    "price": "₹1,199",
+    "mark": "**",
+    "blurb": "All three days, with your own stay and meals.",
+    "perks": [
+      "Entire fest pass for Jodhpur residents",
+      "Gold Lane access",
+      "No accommodation or meals included",
+      "Registration for non-flagship events throughout the fest",
+      "Pronite, EDM and ProDay access"
+    ],
+    "url": null,
+    "highlight": false,
+    "order": 3
+  },
+  {
+    "id": "royal-silver",
+    "tier": "royal",
+    "lane": "silver",
+    "name": "Royal Silver",
+    "price": "₹999",
+    "mark": "**",
+    "blurb": "All three days, with your own stay and meals.",
+    "perks": [
+      "Entire fest pass (only for Jodhpur residents or those not taking accommodation)",
+      "Silver Lane access",
+      "No accommodation or meals included",
+      "Registration for non-flagship events throughout the fest",
+      "Pronite, EDM and ProDay access"
+    ],
+    "url": null,
+    "highlight": false,
+    "order": 4
+  },
+  {
+    "id": "pronite-gold",
+    "tier": "pronite",
+    "lane": "gold",
+    "name": "Gold Pronite Pass",
+    "price": "₹599",
+    "mark": "**",
+    "blurb": "The last day and the closing night.",
+    "perks": [
+      "Last-day fest pass (only for Jodhpur residents)",
+      "Gold Lane access",
+      "Pronite entry and registration for final-day events"
+    ],
+    "url": null,
+    "highlight": false,
+    "order": 5
+  },
+  {
+    "id": "pronite-silver",
+    "tier": "pronite",
+    "lane": "silver",
+    "name": "Silver Pronite Pass",
+    "price": "₹449",
+    "mark": "**",
+    "blurb": "The last day and the closing night.",
+    "perks": [
+      "Last-day fest pass (only for Jodhpur residents)",
+      "Silver Lane access",
+      "Pronite entry and registration for final-day events"
+    ],
+    "url": null,
+    "highlight": false,
+    "order": 6
+  }
 ]

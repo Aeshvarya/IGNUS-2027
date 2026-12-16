@@ -41,7 +41,7 @@ function fromApi(r, D) {
     profileComplete: r.user.profile_complete,
     invitations: r.team_invitations || [],
     pass: r.pass && {
-      id: byName ? byName[0] : null, code: r.profile?.registration_code || '', qr: r.pass.qr_url, paid: r.pass.paid,
+      id: byName ? byName[0] : null, code: r.profile?.registration_code || '', qr: r.pass.qr_url, paid: r.pass.paid, accommodation: r.pass.accommodation,
       fallback: { name: r.pass.name, price: null, lane: r.pass.is_gold ? 'gold' : 'silver', tier: '', perks: r.pass.accommodation ? ['Accommodation included'] : [] },
     },
     events: r.events.map((e) => {
@@ -135,15 +135,18 @@ export function mountMe() {
     $('[data-mp-name]').textContent = `${me.firstName} ${me.lastName}`;
     $('[data-mp-code]').textContent = me.pass.code;
     const lastDay = p.tier === 'pronite';
-    $('[data-mp-note]').textContent = `${p.lane === 'silver' ? 'Silver' : 'Gold'} Lane entry, ${lastDay ? 'last day only' : 'all four days'}. Scan once per day at the main gate.`;
+    $('[data-mp-note]').textContent = `${p.lane === 'silver' ? 'Silver' : 'Gold'} Lane entry, ${lastDay ? 'last day only' : 'the full fest'}. Scan once per day at the main gate.`;
     const qr = $('[data-mp-qr]');
     if (me.pass.qr && /^(https:|data:image\/)/.test(me.pass.qr)) { const img = el('img'); img.src = me.pass.qr; img.alt = 'Entry QR code'; qr.replaceChildren(img); }
     else { qr.replaceChildren(sampleCode(me.pass.code)); if (demo) qr.append(el('small', null, 'Sample QR')); }
-    const stay = p.perks.find((x) => /accommodation/i.test(x));
+    const stay = me.pass.accommodation ?? (p.tier === 'imperial');
+    const stayDetails = stay
+      ? (p.tier === 'imperial' ? 'Accommodation and meals included' : 'Accommodation included')
+      : 'No accommodation with this pass';
     const facts = [
       ['Amount paid', p.price ? `${p.price} + GST${me.pass.paidOn ? ` · ${me.pass.paidOn}` : ''}` : 'Paid'],
-      ['Entry', `${p.lane === 'silver' ? 'Silver' : 'Gold'} Lane, ${lastDay ? D.days[4] : D.festDates}`],
-      ['Stay', stay ? 'Accommodation included · room at check-in' : 'No accommodation with this pass'],
+      ['Entry', `${p.lane === 'silver' ? 'Silver' : 'Gold'} Lane, ${lastDay ? D.days[D.finalDay] : D.festDates}`],
+      ['Stay', stayDetails],
       ['Events', p.perks[p.perks.length - 1] || 'See the pass details'],
     ];
     $('[data-me-facts]').replaceChildren(...facts.map(([t, d]) => { const w = el('div'); w.append(el('dt', null, t), el('dd', null, d)); return w; }));

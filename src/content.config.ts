@@ -19,7 +19,8 @@ const lineup = defineCollection({
     venue: z.string().default('TBA'),
     date: z.string().default('TBA'),
     registerUrl: z.string().url().nullable().default(null),
-    /** Cards that open a page of their own (IGMUN, Pronites) instead of the pop-up. */
+    tentative: z.boolean().default(false),
+    /** Cards that open a page of their own (Pronites) instead of the pop-up. */
     href: z.string().optional(),
     order: z.number().default(100),
   }),

@@ -24,6 +24,7 @@ const festDates = `${fmt(new Date(SITE.dates.start), { day: 'numeric' })} – ${
 // what me.js needs: pass details by id, day labels, and a pool of events to recommend per class
 const DATA = {
   festDates,
+  finalDay: DAYS.at(-1),
   college: SITE.college,
   days: Object.fromEntries(DAYS.map((d) => [d, `Day ${d} · ${dayLabel(d)}`])),
   passes: Object.fromEntries(passes.map((p) => [p.id, { name: p.data.name, price: p.data.price, lane: p.data.lane ?? 'gold', tier: p.data.tier ?? '', perks: p.data.perks }])),

@@ -1,7 +1,6 @@
 ---
 /**
- * One page per lineup card (src/content/lineup.json), except cards with a page of their own (IGMUN,
- * Pronites). Registration controls only appear for events confirmed in src/config/event-map.json;
+ * One page per lineup card (src/content/lineup.json), except cards with a page of their own, such as Pronites. Registration controls only appear for events confirmed in src/config/event-map.json;
  * data-live-events lists them for the registration script.
  */
 import { getCollection } from 'astro:content';
@@ -9,7 +8,7 @@ import Base from '../../layouts/Base.astro';
 import Footer from '../../components/Footer.astro';
 import { AVATARS, EVENT_SECTIONS, SITE } from '../../config/site';
 import { rulebookHref } from '../../lib/api';
-import { liveEvent } from '../../lib/events';
+import { eventDetails, liveEvent } from '../../lib/events';
 import '../../styles/pages.css';
 
 export async function getStaticPaths() {
@@ -22,8 +21,9 @@ const d = card.data;
 const sec = EVENT_SECTIONS.find((s) => s.id === d.section)!;
 const avatar = AVATARS[d.avatar];
 const walkIn = d.section === 'informal';
+const registrationPending = d.tentative || d.name === 'IGMUN';
 const names = d.events.length ? d.events.map((e) => e.name) : [d.name];
-const registrationEvents = names.map((name) => ({ name, live: liveEvent(name) }));
+const registrationEvents = names.map((name) => ({ name, live: liveEvent(name), ...eventDetails(name) }));
 const rulebook = rulebookHref();
 const more = all.filter((x) => x.id !== card.id && x.data.section === d.section && !x.data.href).slice(0, 4);
 const title = d.alias ? `${d.name} (${d.alias})` : d.name;
@@ -43,9 +43,9 @@ const title = d.alias ? `${d.name} (${d.alias})` : d.name;
       <div class="panel-ink">
         {d.events.length > 0
           ? <h2 class="label">{d.events.length} events in {d.name}</h2>
-          : <p class="ev-page-note">Rules, rounds and judging for {d.name} are in the rulebook. Full details land here closer to the fest.</p>}
+          : <p class="ev-page-note">{rulebook ? 'See the rulebook for rules and judging.' : 'Rules and timings will be announced.'}</p>}
         <ul class="ev-page-list">
-          {registrationEvents.map(({ name, live }) => {
+          {registrationEvents.map(({ name, live, prize, fee, submissionDeadline }) => {
             const details = d.events.find((event) => event.name === name);
             return (
                 <li>
@@ -54,7 +54,10 @@ const title = d.alias ? `${d.name} (${d.alias})` : d.name;
                     {details?.flagship && <span class="ev-page-flag">Flagship</span>}
                     {details?.teamSize && <span class="ev-page-team">{details.teamSize}</span>}
                   </div>
-                  {!walkIn && <div class="event-registration" data-registration-controls data-registration-name={live?.live ?? ''} data-registration-category={live?.category ?? ''} data-registration-alternate={live?.alternate ?? ''}></div>}
+                  {prize && <p class="registration-help">{prize}</p>}
+                  {fee && <p class="registration-help">{fee}</p>}
+                  {submissionDeadline && <p class="registration-help">{submissionDeadline}</p>}
+                  {!walkIn && !registrationPending && <div class="event-registration" data-registration-controls data-registration-name={live?.live ?? ''} data-registration-category={live?.category ?? ''} data-registration-alternate={live?.alternate ?? ''}></div>}
                 </li>
             );
           })}
@@ -68,7 +71,9 @@ const title = d.alias ? `${d.name} (${d.alias})` : d.name;
           <div><dt>For</dt><dd>{avatar.name}</dd></div>
         </dl>
         <div class="actions">
-          {walkIn && <p class="ev-page-note">No registration needed. Just turn up.</p>}
+          {d.tentative && <p class="ev-page-note">Workshop fees are separate from passes. Dates and registration will be announced.</p>}
+          {d.name === 'IGMUN' && <p class="ev-page-note">The delegate registration link will be announced separately.</p>}
+          {walkIn && <p class="ev-page-note">Entry details and timings will be announced.</p>}
           {rulebook && <a class="btn btn-ghost" href={rulebook} target="_blank" rel="noopener">Rulebook</a>}
         </div>
       </aside>

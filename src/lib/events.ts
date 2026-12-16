@@ -17,6 +17,11 @@ export type LiveEvent = {
   category: string;
   /** True once checked against the live API (scripts/check-event-map.mjs). */
   confirmed: boolean;
+  prize?: number;
+  prizeCash?: number;
+  fee?: number;
+  feeNote?: string;
+  submissionDeadline?: string;
 };
 
 export const EVENT_MAP = MAP.events as Record<string, LiveEvent>;
@@ -35,4 +40,18 @@ export function hrefByLiveName(): Record<string, string> {
     out[name.toLowerCase()] = `/events/${e.card}/`;
   }
   return out;
+}
+
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
+
+/** Published brochure details, available even when a registration route is pending. */
+export function eventDetails(name: string): { prize?: string; fee?: string; submissionDeadline?: string } {
+  const event = EVENT_MAP[name];
+  if (!event) return {};
+  const cash = event.prizeCash ? ` · ${rupees.format(event.prizeCash)} cash + goodies` : ' in goodies';
+  return {
+    prize: event.prize ? `Prize pool ${rupees.format(event.prize)}${cash}` : undefined,
+    fee: event.feeNote || (event.fee ? `${rupees.format(event.fee)} per team` : undefined),
+    submissionDeadline: event.submissionDeadline ? `Submission deadline ${event.submissionDeadline}` : undefined,
+  };
 }

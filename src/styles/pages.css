@@ -73,6 +73,7 @@
 .ev-page-list { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
 .ev-page-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; padding: .6rem .8rem; border: 1.5px solid var(--line-shift); border-left: 4px solid var(--c); border-radius: 6px; color: var(--paper); }
 .ev-page-list b { font-weight: 600; }
+.ev-page-list > li > .registration-help { flex-basis: 100%; }
 .ev-page-event-title { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; width: 100%; }
 .event-registration { display: grid; gap: .55rem; width: 100%; }
 .registration-actions { display: flex; flex-wrap: wrap; gap: .5rem; }

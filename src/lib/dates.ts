@@ -8,7 +8,7 @@ export function dayDate(n: number): Date {
   return new Date(start.getTime() + (n - 1) * 864e5);
 }
 
-/** "Thu 18 Feb" */
+/** Formatted fest date in the campus time zone. */
 export function dayLabel(n: number): string {
   return dayDate(n).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: TZ });
 }

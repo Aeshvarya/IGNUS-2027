@@ -9,9 +9,9 @@ const passes = (await getCollection('passes')).sort((a, b) => a.data.order - b.d
 
 // Tier blurbs live here (not in passes.json) so the JSON stays one entry per pass.
 const TIERS = [
-  { id: 'imperial', name: 'Imperial', who: 'Coming from outside Jodhpur and need a place to stay. The full fest, with accommodation.' },
-  { id: 'royal', name: 'Royal', who: 'Live in Jodhpur, or sorting your own stay. The full fest, no accommodation.' },
-  { id: 'pronite', name: 'Pronite', who: 'Jodhpur residents who only want the final day and the closing night.' },
+  { id: 'imperial', name: 'Imperial', who: 'Coming from outside Jodhpur and need a place to stay. The full fest, with accommodation and meals.' },
+  { id: 'royal', name: 'Royal', who: 'Live in Jodhpur, or sorting your own stay. The full fest, with your own stay and meals.' },
+  { id: 'pronite', name: 'Pronite', who: 'For Jodhpur residents attending the pronite and final-day events on 31 January.' },
 ] as const;
 const LANES = { gold: 'Gold Lane', silver: 'Silver Lane' } as const;
 
@@ -25,7 +25,7 @@ const FOOTNOTES: Record<string, string> = { '*': '', '**': '' };
 const noteFor = (mark?: string) => (mark && FOOTNOTES[mark]) || '';
 const usedMarks = [...new Set(passes.map((p) => p.data.mark).filter((m): m is string => !!m && !!noteFor(m)))];
 ---
-<Base page="passes" title="Passes" description="IGNUS '27 passes: Imperial (four days with stay), Royal (four days) and Pronite (last day), each in Gold and Silver lanes.">
+<Base page="passes" title="Passes" description="IGNUS '27 passes: Imperial (full fest with accommodation), Royal (full fest) and Pronite (last day), each in Gold and Silver lanes.">
   <div class="page-scrim" aria-hidden="true"></div>
   <div class="page">
     <PageHero kicker="Entry tokens" sticker="s-saffron" title="Choose your pass" lede="Three tiers, each in a Gold or Silver lane. Gold and Silver differ only in the entry lane you use at the gate." />

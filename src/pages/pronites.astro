@@ -10,11 +10,11 @@ import '../styles/pages.css';
 const nights = (await getCollection('pronites')).sort((a, b) => a.data.night - b.data.night);
 const pass = passHref();
 ---
-<Base page="pronites" title="Pronites" description="IGNUS '27 pronites: four nights, four boss encounters on the main stage.">
+<Base page="pronites" title="Pronites" description="Pronite lineup and timings for IGNUS ’27 at IIT Jodhpur.">
   <div class="page-scrim" aria-hidden="true"></div>
   <div class="page">
-    <PageHero kicker="Boss encounters" title="Four nights. Four bosses." lede="The main stage after dark. Each boss is revealed here first, closer to the fest. Entry is with an IGNUS pass." />
-    <ul class="boss-grid" data-stagger>
+    <PageHero kicker="Boss encounters" title="Pronites" lede="The IGNUS ’27 artist lineup, stage and timings will be announced closer to the fest. Check the Passes page for entry options." />
+    {nights.length > 0 && <ul class="boss-grid" data-stagger>
       {nights.map((n) => (
         <li class="boss-card">
           <span class="label">Night {n.data.night} · {dayLabel(n.data.night)} · {n.data.start}</span>
@@ -24,7 +24,7 @@ const pass = passHref();
           <p>{n.data.teaser}</p>
         </li>
       ))}
-    </ul>
+    </ul>}
     <div class="actions">
       <a class="btn btn-primary" href={pass ?? '/passes/'}>Get a pass</a>
       <a class="btn btn-ghost" href="/schedule/">See the schedule</a>

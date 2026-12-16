@@ -1,3 +1,4 @@
+import brochureTeam from '../../content/team.json';
 import { getCoreTeam, getSponsors } from '../../lib/api/commerce';
 
 const COLORS = ['var(--rani)', 'var(--acid)', 'var(--portal)', 'var(--saffron)', 'var(--jodhpur)'];
@@ -69,6 +70,7 @@ export function mountDirectory() {
   const root = document.querySelector('[data-live-directory]');
   if (!root) return () => {};
   const kind = root.dataset.liveDirectory;
+  const listedTeam = brochureTeam.map((member) => ({ ...member, department: member.vertical }));
   const state = root.querySelector('[data-directory-state]');
   const retry = root.querySelector('[data-directory-retry]');
   const content = root.querySelector('[data-directory-content]');
@@ -139,6 +141,11 @@ export function mountDirectory() {
         const name = document.createElement('h3');
         name.textContent = member.name;
         item.append(face, name);
+        if (member.role) {
+          const role = document.createElement('p');
+          role.textContent = member.role;
+          item.append(role);
+        }
         const socials = document.createElement('nav');
         socials.className = 'directory-socials';
         socials.setAttribute('aria-label', `${member.name} social links`);
@@ -168,6 +175,7 @@ export function mountDirectory() {
     content.replaceChildren();
     const result = kind === 'sponsors' ? await getSponsors() : await getCoreTeam();
     if (!result.ok) {
+      if (kind === 'team') renderTeam(listedTeam);
       state.textContent = result.status === 401 || result.status === 403
         ? 'This directory is not available to the current account.'
         : result.message || 'This directory is unavailable right now.';
@@ -191,7 +199,10 @@ export function mountDirectory() {
       ? result.data.filter((entry) => typeof entry?.name === 'string' && entry.name.trim())
       : result.data.filter((entry) => typeof entry?.name === 'string' && entry.name.trim());
     if (!valid.length) {
-      showEmpty(state, kind);
+      if (kind === 'team') {
+        renderTeam(listedTeam);
+        state.hidden = true;
+      } else showEmpty(state, kind);
       return;
     }
     if (kind === 'sponsors') renderSponsors(valid);

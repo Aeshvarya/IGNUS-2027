@@ -37,6 +37,7 @@ function writeStoredTeams(registrationCode, teams) {
 function errorMessage(result, subject) {
   if (result.status === 401) return { message: 'Sign in to continue.', link: ['/login/', 'Sign in'] };
   if (result.status === 402) return { message: 'A paid pass or payment is required before this action.', link: ['/passes/', 'View passes'] };
+  if (result.code === 'PRONITE_FINAL_DAY_ONLY') return { message: 'Your Pronite pass covers events on 31 January.', link: ['/passes/', 'View passes'] };
   if (result.status === 403) return subject === 'Team'
     ? { message: 'You do not have permission to view or change this team.' }
     : { message: 'Complete your profile before registering.', link: ['/profile/', 'Complete profile'] };

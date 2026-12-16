@@ -44,7 +44,10 @@ export function mountEventBoard() {
       li.append(el('b', null, ev.name));
       if (ev.flagship) li.append(el('span', 'ev-pop-flag', 'Flagship'));
       if (ev.teamSize) li.append(el('span', 'ev-pop-team', ev.teamSize));
-      if (!d.walkIn) {
+      if (ev.prize) li.append(el('p', 'registration-help', ev.prize));
+      if (ev.fee) li.append(el('p', 'registration-help', ev.fee));
+      if (ev.submissionDeadline) li.append(el('p', 'registration-help', ev.submissionDeadline));
+      if (!d.walkIn && !d.tentative && !d.registrationPending) {
         const controls = el('div', 'event-registration');
         registrationCleanups.push(mountRegistrationControl(controls, ev.name, ev.live, loadCategory));
         li.append(controls);
@@ -58,7 +61,9 @@ export function mountEventBoard() {
 
     const cta = $('[data-ev-pop-cta]');
     cta.replaceChildren();
-    if (d.walkIn) cta.append(el('p', 'ev-pop-walkin', 'No registration needed. Just turn up.'));
+    if (d.tentative) cta.append(el('p', 'ev-pop-walkin', 'Workshop fees are separate from passes. Registration will be announced.'));
+    if (d.registrationPending) cta.append(el('p', 'ev-pop-walkin', 'The delegate registration link will be announced separately.'));
+    if (d.walkIn) cta.append(el('p', 'ev-pop-walkin', 'Entry details and timings will be announced.'));
     const more = el('a', 'btn btn-ghost', 'Full details');
     more.href = `/events/${id}/`;
     cta.append(more);

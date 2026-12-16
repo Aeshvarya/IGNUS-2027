@@ -10,7 +10,7 @@ import '../styles/prakriti.css';
 
 const reg = registerHref();
 
-// Fest dates for the hero, from SITE.dates: "18 – 21 Feb 2027" (months/years only repeat when they differ).
+// Fest dates for the hero, from SITE.dates: "29 – 31 Jan 2027" (months/years only repeat when they differ).
 const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-GB', { ...o, timeZone: SITE.timezone });
 const startD = new Date(SITE.dates.start);
 const endD = new Date(SITE.dates.end);
@@ -25,14 +25,11 @@ const festEnd = {
   label: fmt(endD, { day: 'numeric', month: 'short', year: 'numeric' }),
 };
 const pronites = (await getCollection('pronites')).sort((a, b) => a.data.night - b.data.night);
-// About-us numbers (from the IGNUS team). Icons are 24×24 stroke paths.
+// Figures from the IGNUS ’27 PR and registration brochures.
 const ABOUT_STATS = [
-  { value: '200+', label: 'Colleges', icon: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/>' },
-  { value: '200k+', label: 'Eyeballs', icon: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' },
-  { value: '30+', label: 'Govt. orgs', icon: '<path d="M3 21h18M4 10h16M12 3l8 4H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>' },
-  { value: '80k+', label: 'Footfalls', icon: '<path d="M7 3c1.7 0 2.5 2 2.5 4.5S8.5 13 7 13 4.5 10 4.5 7.5 5.3 3 7 3zM5 15.5h4V18a2 2 0 0 1-4 0z"/><path d="M17 7c1.7 0 2.5 2 2.5 4.5S18.5 17 17 17s-2.5-3-2.5-5.5S15.3 7 17 7zM15 19.5h4V20a2 2 0 0 1-4 0z"/>' },
-  { value: '75+', label: 'Corporates', icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>' },
-  { value: '50+', label: 'Events', icon: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>' },
+  { value: '13th', label: 'Edition', icon: '<path d="M3 21h18M4 10h16M12 3l8 4H4z"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8"/>' },
+  { value: '15,000+', label: 'Past participants', icon: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 3 9 3 12 0v-5"/>' },
+  { value: '₹14 lakh', label: 'Prizes in cash and goodies', icon: '<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4l-5.3 3.3 1.2-6-4.5-4.1 6-.7z"/>' },
 ];
 
 ---
@@ -95,7 +92,7 @@ const ABOUT_STATS = [
     <div class="card">
       <p class="sticker s-rani">Character select</p>
       <h2 class="h2">Choose your avatar</h2>
-      <p class="lede">For four days you are not a roll number. Pick who you play, and the circle takes your colour.</p>
+      <p class="lede">For three days you are not a roll number. Pick who you play, and the circle takes your colour.</p>
       <fieldset class="avatar-list">
         <legend class="sr-only">Avatar</legend>
         {AVATAR_KEYS.map((key) => {
@@ -133,9 +130,9 @@ const ABOUT_STATS = [
   <section class="bosses" id="bosses">
     <div class="bosses-inner">
       <p class="sticker s-paper">Boss encounters</p>
-      <h2 class="h2">Four nights. Four bosses.</h2>
-      <p class="lede">The pronite lineup unlocks closer to the fest. Every boss is revealed here first.</p>
-      <ol class="boss-row" data-stagger>
+      <h2 class="h2">Pronites</h2>
+      <p class="lede">The IGNUS ’27 artist lineup will be announced closer to the fest.</p>
+      {pronites.length > 0 && <ol class="boss-row" data-stagger>
         {pronites.map((p) => (
           <li>
             <a class="boss" href="/pronites/">
@@ -146,7 +143,7 @@ const ABOUT_STATS = [
             </a>
           </li>
         ))}
-      </ol>
+      </ol>}
     </div>
   </section>
 
@@ -154,7 +151,7 @@ const ABOUT_STATS = [
     <div class="register-inner">
       <p class="sticker s-saffron">Final level</p>
       <h2 class="h2">Enter the magic circle</h2>
-      <p class="lede">Four days. One campus. A new set of rules.</p>
+      <p class="lede">Three days. One campus. A new set of rules.</p>
       <Countdown />
       <div class="cta-row">
         <a class="btn btn-primary" href={reg ?? '/signup/'} data-register>Register</a>

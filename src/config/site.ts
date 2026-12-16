@@ -11,13 +11,13 @@ export const SITE = {
   college: 'IIT Jodhpur',
   tagline: 'Cross the berm and enter the magic circle.',
   description:
-    'IGNUS ’27 · The Isekai Shift. The annual fest of IIT Jodhpur: four days where academic gravity switches off. Events, pronites, competitions and passes.',
+    'IGNUS ’27 · The Isekai Shift. The annual fest of IIT Jodhpur: three days where academic gravity switches off. Events, pronites, competitions and passes.',
 
-  /** PLACEHOLDER dates (IST). Day 1 = start. Drives the countdown, schedule and schema.org data. */
+  /** Published festival dates (IST). Midnight marks the calendar start because opening hours are pending. */
   dates: {
-    start: '2027-02-18T10:00:00+05:30',
-    end: '2027-02-21T23:59:00+05:30',
-    days: 4,
+    start: '2027-01-29T00:00:00+05:30',
+    end: '2027-01-31T23:59:59+05:30',
+    days: 3,
   },
   timezone: 'Asia/Kolkata',
   venue: {
@@ -25,14 +25,15 @@ export const SITE = {
     address: 'NH 62, Nagaur Road, Karwar, Jodhpur, Rajasthan 342030',
   },
 
-  /** PLACEHOLDER social links. Empty strings are hidden. */
+  /** Official public contact details. Empty links are hidden. */
   social: {
-    instagram: '',
+    instagram: 'https://www.instagram.com/ignus_iitj/',
     youtube: '',
     linkedin: '',
     x: '',
   },
-  email: '',
+  email: 'ignus@iitj.ac.in',
+  prEmail: 'pr_ignus@iitj.ac.in',
 } as const;
 
 /** Feature switches. posters: Lite-mode stills exist in public/posters/ (scripts/render-posters.mjs). */
@@ -54,7 +55,7 @@ export const MENU: NavItem[] = [
   { href: '/', label: 'Home', short: 'Spawn point' },
   { href: '/events/', label: 'Events', short: 'Quest board' },
   { href: '/events/igmun/', label: 'IGMUN', short: 'Model United Nations' },
-  { href: '/schedule/', label: 'Schedule', short: 'Four-day timeline' },
+  { href: '/schedule/', label: 'Schedule', short: 'Three-day timeline' },
   { href: '/passes/', label: 'Passes', short: 'Entry tokens' },
   { href: '/events/#rulebook', label: 'Rulebook', short: 'Read before you register' },
   { href: '/prakriti/', label: 'Prakriti', short: 'Our social wing' },
@@ -71,7 +72,7 @@ export const MENU: NavItem[] = [
 export const EVENT_SECTIONS = [
   { id: 'flagship', title: 'Flagship', blurb: 'The big five. Biggest stages, biggest crowds, the trophies everyone wants.', color: 'var(--acid)' },
   { id: 'cultural', title: 'Cultural', blurb: 'Club competitions in dance, music, drama, art, words, quizzing, film and fashion. Open a club to see every event inside.', color: 'var(--rani)' },
-  { id: 'informal', title: 'Informal', blurb: 'Drop-in fun around campus all four days. Just turn up.', color: 'var(--saffron)' },
+  { id: 'informal', title: 'Informal', blurb: 'Informal activities around campus.', color: 'var(--saffron)' },
   { id: 'pronite', title: 'Pronite', blurb: 'The nights of IGNUS.', color: 'var(--portal)' },
   { id: 'online', title: 'Online', blurb: 'Compete from anywhere, before the fest begins.', color: 'var(--jodhpur)' },
 ] as const;
