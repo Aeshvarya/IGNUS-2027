@@ -137,8 +137,16 @@ export function mountMe() {
     const lastDay = p.tier === 'pronite';
     $('[data-mp-note]').textContent = `${p.lane === 'silver' ? 'Silver' : 'Gold'} Lane entry, ${lastDay ? 'last day only' : 'the full fest'}. Scan once per day at the main gate.`;
     const qr = $('[data-mp-qr]');
-    if (me.pass.qr && /^(https:|data:image\/)/.test(me.pass.qr)) { const img = el('img'); img.src = me.pass.qr; img.alt = 'Entry QR code'; qr.replaceChildren(img); }
-    else { qr.replaceChildren(sampleCode(me.pass.code)); if (demo) qr.append(el('small', null, 'Sample QR')); }
+    if (demo) {
+      qr.replaceChildren(sampleCode(me.pass.code), el('small', null, 'Sample QR'));
+    } else if (me.pass.qr?.startsWith('data:image/png;base64,')) {
+      const img = el('img');
+      img.src = me.pass.qr;
+      img.alt = 'Entry QR code';
+      qr.replaceChildren(img);
+    } else {
+      qr.replaceChildren(el('small', 'mp-qr-unavailable', 'QR unavailable. Show your IGNUS ID to gate staff.'));
+    }
     const stay = me.pass.accommodation ?? (p.tier === 'imperial');
     const stayDetails = stay
       ? (p.tier === 'imperial' ? 'Accommodation and meals included' : 'Accommodation included')
