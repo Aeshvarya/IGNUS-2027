@@ -22,6 +22,8 @@ const PAGE_UI = {
   login: mountQuest,
   signup: mountQuest,
   'verify-email': mountAuth,
+  'forgot-password': mountAuth,
+  'reset-password': mountAuth,
   profile: mountAuth,
   me: mountMe,
   ca: mountCa,

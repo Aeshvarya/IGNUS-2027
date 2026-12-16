@@ -118,3 +118,7 @@
 }
 @media (max-width: 520px) { .me-facts { grid-template-columns: 1fr; } .me-ids { grid-template-columns: 1fr 1fr; } .me-ids div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line-shift); } }
 @media (prefers-reduced-motion: reduce) { .me-front::before, .me-ev.is-new { animation: none; } .me-pass { transition: none; } }
+
+.me-invitations { list-style: none; padding: 0; display: grid; gap: .75rem; }
+.me-invitations li { padding: 1rem; }
+.me-invitation-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }

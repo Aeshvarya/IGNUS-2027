@@ -102,3 +102,8 @@
 .quest-google svg { width: 20px; height: 20px; flex: none; }
 .quest-kicker { justify-self: start; }
 .ppass.long-name .ppass-name { font-size: var(--t-m); }
+
+.recovery-panel {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}

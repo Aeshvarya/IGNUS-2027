@@ -102,6 +102,11 @@ const json = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
         </section>
       </div>
 
+      <section class="me-log" data-me-invitations hidden aria-labelledby="me-invitations-title">
+        <h2 class="me-h2" id="me-invitations-title">Team invitations</h2>
+        <ul class="me-invitations" data-me-invitation-list></ul>
+      </section>
+
       <section class="me-log" aria-labelledby="me-log-h">
         <div class="me-log-head">
           <div><h2 class="me-h2" id="me-log-h">Registered events</h2><p data-me-sum></p></div>
