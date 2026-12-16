@@ -91,7 +91,6 @@ All register / pass / API links go through `src/lib/api/index.ts`. Configure wit
 | `PUBLIC_REGISTER_URL` | Fallback external registration link (e.g. a form), used when there is no backend. |
 | `PUBLIC_PASSES_URL` | Fallback external link for buying passes. |
 | `PUBLIC_RULEBOOK_URL` | The rulebook (PDF or Drive link), shown on the Events page and in the menu. |
-| `PUBLIC_CA_URL` | Campus Ambassador application form (the `/ca/` page). |
 | `SITE_URL` | **Required for production.** The public domain, used for canonical, social-share and sitemap URLs. |
 
 An event's own `registerUrl` (in its Markdown file) always wins. With nothing configured, buttons read

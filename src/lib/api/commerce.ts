@@ -157,3 +157,22 @@ export function getCoreTeam(): Promise<ApiResult<CoreTeamMember[]>> {
 
 /** A helper for UI code that has already selected an action but needs its discriminated result type. */
 export type CommerceResult<T> = ApiResult<T>;
+
+type PayeeCheckout = {
+  payment_ref: string;
+  payee_id: string;
+  payment_for: 'SPONSOR' | 'VENDOR';
+  company_name: string;
+  description: string;
+  taxable_amount: number;
+  cgst_amount: number;
+  sgst_amount: number;
+  amount_due: number;
+  status: string;
+  expires_at: string;
+  redirect_url?: string;
+};
+
+export function lookupPayeeCheckout(reference: string, email: string): Promise<ApiResult<PayeeCheckout>> {
+  return request('/payments/payee/lookup/', { method: 'POST', body: { reference, email }, cache: 'no-store' });
+}

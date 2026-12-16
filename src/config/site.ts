@@ -59,7 +59,6 @@ export const MENU: NavItem[] = [
   { href: '/passes/', label: 'Passes', short: 'Entry tokens' },
   { href: '/events/#rulebook', label: 'Rulebook', short: 'Read before you register' },
   { href: '/prakriti/', label: 'Prakriti', short: 'Our social wing' },
-  { href: '/ca/', label: 'Campus Ambassador', short: 'Represent IGNUS' },
   { href: '/pronites/', label: 'Pronites', short: 'Boss encounters' },
   { href: '/sponsors/', label: 'Sponsors', short: 'Allies' },
   { href: '/team/', label: 'Team', short: 'Game masters' },

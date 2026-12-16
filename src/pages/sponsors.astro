@@ -18,7 +18,10 @@ import '../styles/pages.css';
     <section class="panel-ink">
       <h2 class="section-title">Partner with IGNUS</h2>
       <p class="page-lede">Put your brand in front of thousands of students across three days.{SITE.prEmail ? ' Write to us and we will send the deck.' : ' Sponsorship contacts will be listed here.'}</p>
-      {SITE.prEmail && <div class="actions"><a class="btn btn-primary" href={`mailto:${SITE.prEmail}?subject=Sponsoring IGNUS '27`}>Get the deck</a></div>}
+      <div class="actions">
+        {SITE.prEmail && <a class="btn btn-primary" href={`mailto:${SITE.prEmail}?subject=Sponsoring IGNUS '27`}>Get the deck</a>}
+        <a class="btn btn-ghost" href="/pay/">Pay a sponsorship or stall fee</a>
+      </div>
     </section>
   </div>
   <Footer />

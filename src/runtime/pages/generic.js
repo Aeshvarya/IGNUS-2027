@@ -3,8 +3,8 @@ import { mountSchedule } from './schedule.js';
 import { mountAuth } from './auth.js';
 import { mountQuest } from './quest.js';
 import { mountMe } from './me.js';
-import { mountCa } from './ca.js';
 import { mountPasses } from './passes.js';
+import { mountPayeeCheckout } from './pay.js';
 import { mountDirectory } from './directories.js';
 import { mountEventDetails } from './registration.js';
 
@@ -13,7 +13,7 @@ import { mountEventDetails } from './registration.js';
  * (the camera flies there on navigation) and renders in ambient mode (half rate, frozen when idle)
  * to keep reading smooth and save battery.
  */
-const POSES = { events: 5, event: 4.7, schedule: 4.35, pronites: 3.55, passes: 4.6, sponsors: 5.4, team: 4.15, faq: 5.25, prakriti: 3.9, ca: 4.45, '404': 3.2, login: 0.42, signup: 0.6, profile: 0.78, me: 4.2 };
+const POSES = { events: 5, event: 4.7, schedule: 4.35, pronites: 3.55, passes: 4.6, sponsors: 5.4, team: 4.15, faq: 5.25, prakriti: 3.9, pay: 4.45, '404': 3.2, login: 0.42, signup: 0.6, profile: 0.78, me: 4.2 };
 const PAGE_UI = {
   events: mountEventBoard,
   event: mountEventDetails,
@@ -25,8 +25,8 @@ const PAGE_UI = {
   'reset-password': mountAuth,
   profile: mountAuth,
   me: mountMe,
-  ca: mountCa,
   passes: mountPasses,
+  pay: mountPayeeCheckout,
   sponsors: mountDirectory,
   team: mountDirectory,
 };

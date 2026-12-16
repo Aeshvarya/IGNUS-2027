@@ -88,7 +88,6 @@ export function mountAuth() {
     const body = {
       phone: normalizePhone(value('phone')), college: value('college'), city: value('city'), state: value('state'),
       gender: value('gender') || undefined, current_year: value('current_year') || undefined,
-      referral_code: value('referralCode') || undefined,
     };
     const r = await createProfile(body);
     // PROFILE_EXISTS: saved on an earlier try whose upload failed, so carry on with the documents.

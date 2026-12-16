@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/pages.css';
+import '../styles/auth.css';
+---
+
+<Base page="pay" title="Sponsor and vendor payments" description="Look up and pay an IGNUS ’27 sponsorship or stall request.">
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page">
+    <PageHero title="Sponsor and vendor payments" lede="Use the payment reference or payee ID from your request, along with the billing email." />
+    <section class="panel-ink pay-panel" data-payee-checkout>
+      <form id="payee-lookup" class="auth-form" method="post" data-payee-form>
+        <label class="field">
+          <input name="reference" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder=" " required>
+          <span>Payment reference or payee ID</span>
+        </label>
+        <label class="field">
+          <input name="email" type="email" maxlength="254" autocomplete="email" placeholder=" " required>
+          <span>Billing email</span>
+        </label>
+        <button class="btn btn-primary" type="submit" data-payee-submit>Find payment</button>
+      </form>
+      <p role="status" aria-live="polite" data-payee-feedback></p>
+      <section aria-labelledby="payee-company" data-payee-result hidden>
+        <h2 class="section-title" id="payee-company" data-payee-company></h2>
+        <p data-payee-description></p>
+        <dl data-payee-details></dl>
+        <p data-payee-instructions hidden></p>
+        <div class="actions">
+          <a class="btn btn-primary" data-payee-portal target="_blank" rel="noopener noreferrer" hidden>Open ERP to pay</a>
+          <button class="btn btn-ghost" type="submit" form="payee-lookup" data-payee-refresh>Refresh status</button>
+        </div>
+      </section>
+      <noscript>Enable JavaScript to look up your payment.</noscript>
+    </section>
+  </div>
+  <Footer />
+</Base>
+
+<style>
+  .pay-panel { max-width: 48rem; }
+  [data-payee-feedback]:empty { display: none; }
+  [data-payee-details] { margin-block: 1rem; }
+  [data-payee-details] div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--line-shift); padding-block: .4rem; }
+  [data-payee-details] dt { color: var(--lilac); }
+  [data-payee-details] dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+</style>
