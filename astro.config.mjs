@@ -9,15 +9,6 @@ if (!process.env.SITE_URL && process.argv.includes('build')) {
   console.warn('\n[ignus] SITE_URL is not set: canonical, social-share and sitemap URLs will point at localhost.\n');
 }
 
-/** /backend → the IGNUS API. BACKEND_ORIGIN points it elsewhere (a local backend or a mock). */
-const backendProxy = {
-  '/backend': {
-    target: process.env.BACKEND_ORIGIN || 'https://ignus27-euxr.onrender.com',
-    changeOrigin: true,
-    rewrite: (/** @type {string} */ path) => path.replace(/^\/backend/, ''),
-  },
-};
-
 export default defineConfig({
   site,
   output: 'static',

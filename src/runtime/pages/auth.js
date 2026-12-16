@@ -2,7 +2,7 @@ import { navigate } from 'astro:transitions/client';
 import { register, verifyEmail, resendVerification, login, forgotPassword, resetPassword, createProfile, uploadDocument, sessionHints } from '../../lib/api/accounts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const MAX_FILE = 5 * 1024 * 1024;
+const MAX_FILE = 4 * 1024 * 1024;
 const FILE_TYPES = /^(image\/(jpeg|png|webp)|application\/pdf)$/;
 const DONE = { signup: 'Verification code sent.', 'verify-email': 'Email verified.', login: 'Welcome back, player.', profile: 'Profile saved. You are in the circle.' };
 /** Profile file inputs and the document kind the backend stores them as. */
@@ -41,7 +41,7 @@ export function mountAuth() {
     else if (input.type === 'tel' && v && normalizePhone(v).length !== 10) e = 'Enter a 10-digit mobile number.';
     else if (input.type === 'file' && v.length) {
       const f = v[0];
-      if (f.size > MAX_FILE) e = 'File is larger than 5 MB.';
+      if (f.size > MAX_FILE) e = 'File is larger than 4 MiB.';
       else if (!FILE_TYPES.test(f.type)) e = 'Upload a JPEG, PNG or WebP image, or a PDF.';
     }
     const err = errEl(input);

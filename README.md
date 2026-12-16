@@ -123,3 +123,14 @@ flashes and the tunnel. The pause menu (Esc to close) offers Lite mode and sound
 
 Work happens on feature branches (currently `feat/fest-site-v1`); CI runs on every push. `main` only changes
 through reviewed merges.
+
+
+### Vercel API proxy
+
+Set `PUBLIC_API_BASE_URL=/backend` on Vercel. Set `BACKEND_ORIGIN` to the
+HTTPS public Go service origin and `PROXY_SECRET` to that service's matching
+secret. Keep both settings server-side and set them separately for staging and
+production. The proxy forwards the OAuth redirects and all session cookies.
+It does not route Admin or ERP callbacks. For local Astro development, use
+the direct API URL from `.env.example`. Run `node --test scripts/proxy.test.mjs`
+to check the proxy contract without live OAuth or backend credentials.

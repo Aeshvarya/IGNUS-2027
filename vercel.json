@@ -3,10 +3,13 @@
   "framework": "astro",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "functions": {
+    "api/ignus-proxy.js": { "maxDuration": 30 }
+  },
   "rewrites": [
     {
       "source": "/backend/(.*)",
-      "destination": "https://ignus27-euxr.onrender.com/$1"
+      "destination": "/api/ignus-proxy?__ignus_route=$1"
     }
   ],
   "headers": [

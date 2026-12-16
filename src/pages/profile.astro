@@ -23,12 +23,13 @@ const GENDERS: [string, string][] = [['F', 'Female'], ['M', 'Male'], ['T', 'Tran
       <label class="field"><input type="text" name="city" placeholder=" " autocomplete="address-level2" required maxlength="50"><span>City</span><small class="field-err"></small></label>
       <label class="field"><select name="state" required><option value="" selected disabled></option>{STATES.map(([code, name]) => <option value={code}>{name}</option>)}</select><span>State</span><small class="field-err"></small></label>
     </div>
+    <p class="auth-msg">Each ID file can be up to 4 MiB.</p>
     <div>
-      <div class="field is-file"><span>Govt. ID</span><span class="file-name" data-file-name>No file chosen</span><label class="upload-btn">Upload<input type="file" name="govtId" accept="image/jpeg,image/png,image/webp,application/pdf" required aria-label="Upload Govt. ID"></label></div>
+      <div class="field is-file"><span>Govt. ID</span><span class="file-name" data-file-name>No file chosen</span><label class="upload-btn">Upload<input type="file" name="govtId" accept="image/jpeg,image/png,image/webp,application/pdf" required aria-label="Upload Govt. ID (maximum 4 MiB)"></label></div>
       <small class="field-err" data-err-for="govtId"></small>
     </div>
     <div>
-      <div class="field is-file"><span>College ID</span><span class="file-name" data-file-name>No file chosen</span><label class="upload-btn">Upload<input type="file" name="collegeId" accept="image/jpeg,image/png,image/webp,application/pdf" required aria-label="Upload College ID"></label></div>
+      <div class="field is-file"><span>College ID</span><span class="file-name" data-file-name>No file chosen</span><label class="upload-btn">Upload<input type="file" name="collegeId" accept="image/jpeg,image/png,image/webp,application/pdf" required aria-label="Upload College ID (maximum 4 MiB)"></label></div>
       <small class="field-err" data-err-for="collegeId"></small>
     </div>
     <button class="auth-btn" type="submit">Save</button>

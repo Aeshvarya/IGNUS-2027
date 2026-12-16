@@ -14,7 +14,7 @@ const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const BASE = process.argv[2] || 'http://localhost:4321';
 // The API origin the build was made with (PUBLIC_API_BASE_URL); its calls are stubbed below.
-const API = (process.env.PUBLIC_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '');
+const API = new URL(process.env.PUBLIC_API_BASE_URL || 'http://localhost:8000', BASE).href.replace(/\/$/, '');
 const events = JSON.parse(readFileSync('src/content/lineup.json', 'utf8')).filter((c) => !c.href).map((c) => `/events/${c.id}/`);
 const PAGES = ['/', '/events/', events[0], '/schedule/', '/pronites/', '/passes/', '/prakriti/', '/pay/', '/sponsors/', '/team/', '/faq/', '/login/', '/signup/', '/profile/', '/me/'];
 const problems = [];

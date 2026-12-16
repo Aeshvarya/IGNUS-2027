@@ -17,6 +17,7 @@ jobs:
     env:
       ASTRO_TELEMETRY_DISABLED: '1'
       SITE_URL: https://example.org
+      PUBLIC_API_BASE_URL: /backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,6 +25,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: node --test scripts/proxy.test.mjs
       - name: Build (also validates every content file)
         run: npm run build
       - name: Performance budget
