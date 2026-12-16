@@ -37,6 +37,7 @@ export type MeResponse = {
   };
   pass: null | { name: string; paid: boolean; accommodation: boolean; is_gold: boolean; qr_url?: string };
   flagship_passes: string[];
+  team_invitations: Array<{ id: string; event: string; leader_name: string; expires_at: string }>;
   events: Array<{
     id: number; name: string; event_type: string; day: string;
     start_time: string | null; end_time: string | null; team_event: boolean;

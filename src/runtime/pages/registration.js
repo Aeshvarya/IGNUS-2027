@@ -1,5 +1,5 @@
 import {
-  addTeamMember,
+  inviteTeamMember,
   deleteTeam,
   getEventCategory,
   getTeamDetails,
@@ -174,14 +174,15 @@ function createTeamManager(parent, initialTeamId, eventName) {
       memberInput.placeholder = ' ';
       memberInput.required = true;
       addLabel.append(memberInput, node('span', '', 'Participant registration code'));
-      const add = node('button', 'btn btn-primary', atCapacity ? 'Team full' : 'Add member');
+      const add = node('button', 'btn btn-primary', atCapacity ? 'Team full' : 'Send invitation');
       add.type = 'submit';
       add.disabled = atCapacity;
       addForm.append(addLabel, add);
       if (atCapacity) addForm.append(node('small', '', `Maximum team size: ${team.max_team_size}.`));
+      else addForm.append(node('small', '', 'The participant must accept the invitation in My Profile before joining.'));
       addForm.addEventListener('submit', (event) => {
         event.preventDefault();
-        void updateMember('add', memberInput.value.trim());
+        void updateMember('invite', memberInput.value.trim());
       });
       const deleteButton = node('button', 'btn btn-ghost', 'Delete team');
       deleteButton.type = 'button';
@@ -265,9 +266,9 @@ function createTeamManager(parent, initialTeamId, eventName) {
       return;
     }
     busy = true;
-    status.textContent = action === 'add' ? 'Adding member…' : 'Removing member…';
-    const result = action === 'add'
-      ? await addTeamMember(activeTeamId, memberCode)
+    status.textContent = action === 'invite' ? 'Requesting invitation…' : 'Removing member…';
+    const result = action === 'invite'
+      ? await inviteTeamMember(activeTeamId, memberCode)
       : await removeTeamMember(activeTeamId, memberCode);
     busy = false;
     if (!result.ok) {
@@ -275,7 +276,7 @@ function createTeamManager(parent, initialTeamId, eventName) {
       putStatus(status, error.message, error.link);
       return;
     }
-    renderRoster(result.data.team);
+    if (action === 'remove') renderRoster(result.data.team);
     status.textContent = result.data.message || 'Roster updated.';
   }
 

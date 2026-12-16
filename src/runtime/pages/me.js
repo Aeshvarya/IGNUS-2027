@@ -2,6 +2,7 @@ import { AVATARS, AVATAR_KEYS, SITE } from '../../config/site.js';
 import { state, setAvatar } from '../state.js';
 import { mountAvatarArt } from '../avatar-art.js';
 import { navigate } from 'astro:transitions/client';
+import { respondToTeamInvitation } from '../../lib/api/commerce';
 import { getMe, deregister, logout } from '../../lib/api/accounts.js';
 
 /**
@@ -37,6 +38,7 @@ function fromApi(r, D) {
     firstName: r.user.first_name, lastName: r.user.last_name,
     igId: r.profile?.registration_code || '—', college: r.profile?.college || '',
     profileComplete: r.user.profile_complete,
+    invitations: r.team_invitations || [],
     pass: r.pass && {
       id: byName ? byName[0] : null, code: r.profile?.registration_code || '', qr: r.pass.qr_url, paid: r.pass.paid,
       fallback: { name: r.pass.name, price: null, lane: r.pass.is_gold ? 'gold' : 'silver', tier: '', perks: r.pass.accommodation ? ['Accommodation included'] : [] },
@@ -48,7 +50,7 @@ function fromApi(r, D) {
       return {
         id: slug(e.name), apiName: e.name, name: e.name, club: e.event_type || 'Event',
         day: Number(e.day) || 1, time: clock(e.start_time), venue: '',
-        team: t ? people.map((p) => initials(p.name)) : null, need,
+        team: t ? people.map((p) => initials(p.name)) : null, teamId: t?.id, need,
         status: t && t.is_leader ? 'captain' : need > 0 ? 'waiting' : 'confirmed',
       };
     }),
@@ -180,6 +182,7 @@ export function mountMe() {
       e.team.slice(0, 5).forEach((i) => tm.append(el('i', null, i)));
       const more = e.team.length > 5 ? `+${e.team.length - 5} · ` : '';
       tm.append(el('span', null, `${more}Team of ${e.team.length + (e.need || 0)}`));
+      if (e.teamId) tm.append(el('span', null, `Team ID ${e.teamId}`));
       mid.append(tm);
     }
     const side = el('div', 'me-side');
@@ -213,6 +216,27 @@ export function mountMe() {
     }));
   }
 
+  function renderInvitations() {
+    const invitations = me.invitations || [];
+    $('[data-me-invitations]').hidden = invitations.length === 0;
+    $('[data-me-invitation-list]').replaceChildren(...invitations.map((invitation) => {
+      const row = el('li', 'panel-ink');
+      const expires = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeZone: SITE.timezone })
+        .format(new Date(invitation.expires_at));
+      row.append(el('strong', null, invitation.event), el('p', null, `Led by ${invitation.leader_name} · Expires ${expires}`));
+      const buttons = el('div', 'me-invitation-actions');
+      for (const [label, accept] of [['Accept', true], ['Decline', false]]) {
+        const button = el('button', accept ? 'btn btn-primary' : 'btn btn-ghost', label);
+        button.type = 'button';
+        button.dataset.meInvitation = invitation.id;
+        button.dataset.accept = String(accept);
+        buttons.append(button);
+      }
+      row.append(buttons);
+      return row;
+    }));
+  }
+
   function renderAll(animate) {
     $('[data-me-name]').textContent = `${me.firstName} ${me.lastName}`;
     $('[data-me-welcome]').textContent = demo ? 'Registration complete · Profile created' : `Welcome back, ${me.firstName}`;
@@ -221,12 +245,38 @@ export function mountMe() {
     $('[data-me-demo]').hidden = !demo;
     showClass(animate);
     renderPass();
+    renderInvitations();
     renderLog();
   }
 
   on(root, 'click', async (ev) => {
     const t = ev.target instanceof Element ? ev.target : null;
     if (!t || !me) return;
+    const invitationButton = t.closest('[data-me-invitation]');
+    if (invitationButton) {
+      const { meInvitation: id, accept } = invitationButton.dataset;
+      const buttons = invitationButton.parentElement.querySelectorAll('button');
+      buttons.forEach((button) => { button.disabled = true; });
+      const result = await respondToTeamInvitation(id, accept === 'true');
+      if (!alive) return;
+      if (!result.ok) {
+        toast(result.status === 404 ? 'This invitation is no longer available.' : result.message);
+        buttons.forEach((button) => { button.disabled = false; });
+        return;
+      }
+      me.invitations = me.invitations.filter((invitation) => invitation.id !== id);
+      renderInvitations();
+      toast(accept === 'true' ? 'You joined the team.' : 'Invitation declined.');
+      if (accept === 'true') {
+        const refreshed = await getMe();
+        if (alive && refreshed.ok) {
+          me.events = fromApi(refreshed.data, D).events;
+          renderLog();
+          renderRecs();
+        }
+      }
+      return;
+    }
     const c = t.closest('[data-me-class]');
     if (c) { setAvatar(c.dataset.meClass); showClass(true); return; }
     const f = t.closest('[data-me-filter]');

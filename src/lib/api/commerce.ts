@@ -108,8 +108,12 @@ export function getTeamDetails(teamId: string): Promise<ApiResult<Team>> {
   return request(`/events/team-details/?${query.toString()}`, { session: true });
 }
 
-export function addTeamMember(teamId: string, memberCode: string): Promise<ApiResult<{ message: string; team: Team }>> {
+export function inviteTeamMember(teamId: string, memberCode: string): Promise<ApiResult<{ message: string }>> {
   return request('/events/update-team/', { method: 'PATCH', body: { team_id: teamId, member: memberCode }, session: true });
+}
+
+export function respondToTeamInvitation(id: string, accept: boolean): Promise<ApiResult<void>> {
+  return request(`/events/team-invitations/${encodeURIComponent(id)}/`, { method: 'POST', body: { accept }, session: true });
 }
 
 export function removeTeamMember(teamId: string, memberCode: string): Promise<ApiResult<{ message: string; team: Team }>> {
