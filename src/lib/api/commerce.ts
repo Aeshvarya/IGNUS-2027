@@ -37,6 +37,9 @@ export type Team = {
   members: Array<{ id: string; name: string }>;
   max_team_size: number;
   event_rank: number;
+  paid: boolean;
+  payment_pending: boolean;
+  has_fee: boolean;
 };
 
 export type Sponsor = {
@@ -95,6 +98,16 @@ export function getOpenContingentCheckouts(): Promise<ApiResult<OpenContingentCh
 
 export function cancelContingentCheckout(ref: string): Promise<ApiResult<void>> {
   return request(`/payments/erp/contingent/${encodeURIComponent(ref)}/cancel/`, { method: 'POST', session: true });
+}
+
+export type OpenTeamCheckout = Checkout & { event_name: string; can_resume: boolean };
+
+export function getOpenTeamCheckouts(): Promise<ApiResult<OpenTeamCheckout[]>> {
+  return request('/payments/erp/team/pending/', { session: true, cache: 'no-store' });
+}
+
+export function cancelTeamCheckout(ref: string): Promise<ApiResult<void>> {
+  return request(`/payments/erp/team/${encodeURIComponent(ref)}/cancel/`, { method: 'POST', session: true });
 }
 
 export function startTeamCheckout(teamId: string): Promise<ApiResult<Checkout>> {

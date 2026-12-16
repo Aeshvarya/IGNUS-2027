@@ -93,7 +93,7 @@ const popups = Object.fromEntries(lineup.filter((it) => !it.data.href).map((it) 
       <img data-ev-pop-img alt="" width="460" height="340">
       <span class="ev-pop-section" data-ev-pop-section></span>
     </div>
-    <div class="ev-pop-body">
+    <div class="ev-pop-body" tabindex="0" data-lenis-prevent>
       <button class="ev-pop-close" type="button" data-ev-pop-close aria-label="Close">Esc</button>
       <p class="ev-pop-alias" data-ev-pop-alias></p>
       <h2 class="ev-pop-title" id="ev-pop-title" data-ev-pop-title></h2>

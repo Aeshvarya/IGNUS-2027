@@ -61,7 +61,7 @@ async function loadProfileCode() {
   return result.ok && typeof result.data.registration_code === 'string' ? result.data.registration_code : null;
 }
 
-function createTeamManager(parent, eventName, minimumTeamSize) {
+function createTeamManager(parent, eventName, minimumTeamSize, onDeleted) {
   const wrapper = node('section', 'team-manager panel-ink');
   wrapper.hidden = true;
   const title = node('h3', 'section-title', 'Team roster');
@@ -131,14 +131,7 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
     addSavedTeamButtons();
   }
 
-  function clearRoster(message = '') {
-    roster.replaceChildren();
-    form.hidden = description.hidden = saved.hidden = false;
-    activeTeam = null;
-    status.textContent = message;
-  }
-
-  function renderRoster(team) {
+  function renderRoster(team, checkout) {
     activeTeam = team;
     activeTeamId = team.id;
     input.value = team.id;
@@ -146,6 +139,7 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
     const heading = node('h4', '', 'Leader');
     const leader = node('p', '', `${team.leader.name} · ${team.leader.id}`);
     const membersTitle = node('h4', '', `Members (${team.members.length})`);
+    const rosterLocked = team.payment_pending || team.paid;
     const list = node('ul', 'team-member-list');
     for (const member of team.members) {
       const item = node('li');
@@ -153,6 +147,7 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
       if (profileCode && profileCode === team.leader.id) {
         const remove = node('button', 'btn btn-ghost', 'Remove');
         remove.type = 'button';
+        remove.disabled = rosterLocked;
         remove.addEventListener('click', () => void updateMember('remove', member.id));
         item.append(remove);
       }
@@ -174,7 +169,7 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
       addLabel.append(node('span', '', 'Participant registration code'), memberInput);
       const add = node('button', 'btn btn-primary', atCapacity ? 'Team full' : 'Send invitation');
       add.type = 'submit';
-      add.disabled = atCapacity;
+      add.disabled = atCapacity || rosterLocked;
       addForm.append(addLabel, add);
       if (atCapacity) addForm.append(node('small', '', `Maximum team size: ${team.max_team_size}.`));
       else addForm.append(node('small', '', 'The participant must accept the invitation in My Profile before joining.'));
@@ -184,64 +179,79 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
       });
       const deleteButton = node('button', 'btn btn-ghost', 'Delete team');
       deleteButton.type = 'button';
+      deleteButton.disabled = rosterLocked;
       deleteButton.addEventListener('click', () => void removeTeam());
       roster.append(addForm, deleteButton);
     } else if (profileCode) {
       roster.append(node('p', 'team-permission', 'Only the team leader can change this roster.'));
     }
 
+    if (team.has_fee === false) return;
+    const payment = node('section', 'team-payment');
+    payment.append(node('h4', '', 'Team payment'));
+    roster.append(payment);
+    if (team.paid) {
+      payment.append(node('p', '', 'Team fee paid.'));
+      return;
+    }
+    if (team.payment_pending) {
+      payment.append(node('p', '', 'Checkout pending. Complete or cancel it before editing the roster.'));
+      const controls = node('div', 'registration-actions');
+      if (checkout) {
+        const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(checkout.amount_due);
+        const expiry = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })
+          .format(new Date(checkout.expires_at));
+        payment.append(node('p', '', `${amount} · Expires ${expiry} IST`),
+          node('p', '', `Payment reference ${checkout.payment_ref}`));
+        try {
+          const redirect = new URL(checkout.redirect_url);
+          if (redirect.protocol === 'https:') {
+            const resume = node('a', 'btn btn-primary', 'Resume on ERP');
+            resume.href = redirect.href;
+            resume.target = '_blank';
+            resume.rel = 'noopener';
+            controls.append(resume);
+          }
+        } catch { /* My Profile remains available for checkout management. */ }
+      }
+      const manage = node('a', 'btn btn-ghost', 'Manage checkout');
+      manage.href = '/me/#open-checkouts';
+      const refresh = node('button', 'btn btn-ghost', 'Refresh payment status');
+      refresh.type = 'button';
+      refresh.addEventListener('click', () => void openRoster(team.id));
+      controls.append(manage, refresh);
+      payment.append(controls);
+      return;
+    }
+
     const payButton = node('button', 'btn btn-primary', 'Pay team event fee');
     payButton.type = 'button';
     const remaining = minimumTeamSize - team.members.length - 1;
     payButton.disabled = remaining > 0;
-    payButton.addEventListener('click', () => void startTeamPayment(payButton));
+    const feedback = node('p', 'registration-status');
+    feedback.setAttribute('role', 'status');
+    payButton.addEventListener('click', () => void startTeamPayment(payButton, feedback));
     if (remaining > 0) {
-      roster.append(node('p', 'registration-help', `Add ${remaining} more ${remaining === 1 ? 'member' : 'members'} before paying the team fee.`));
+      payment.append(node('p', 'registration-help', `Add ${remaining} more ${remaining === 1 ? 'member' : 'members'} before paying the team fee.`));
     }
-    roster.append(payButton);
+    payment.append(payButton, feedback);
   }
 
-  async function startTeamPayment(button) {
+  async function startTeamPayment(button, feedback) {
     if (!activeTeamId || busy) return;
     busy = true;
     button.disabled = true;
     button.textContent = 'Starting payment…';
-    status.textContent = 'Creating a pending team payment…';
-    try {
-      const result = await startTeamCheckout(activeTeamId);
-      if (!result.ok) {
-        const error = errorMessage(result, 'Team payment');
-        putStatus(status, error.message, error.link);
-        button.disabled = false;
-        button.textContent = 'Try team payment again';
-        return;
-      }
-      const checkout = result.data;
-      let redirect;
-      try { redirect = new URL(checkout.redirect_url); } catch { redirect = null; }
-      if (!checkout || !Number.isFinite(checkout.amount_due) || typeof checkout.entity_id !== 'string'
-        || typeof checkout.payment_for !== 'string' || typeof checkout.payment_ref !== 'string'
-        || typeof checkout.expires_at !== 'string' || redirect?.protocol !== 'https:') {
-        status.textContent = 'The payment service returned incomplete details. Team payment remains unconfirmed.';
-        button.disabled = false;
-        button.textContent = 'Try team payment again';
-        return;
-      }
-      const amount = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(checkout.amount_due);
-      putStatus(status, `Team payment pending · ${amount} · ${checkout.payment_for} · ${checkout.entity_id} · expires ${checkout.expires_at} · reference ${checkout.payment_ref}. `);
-      const link = node('a', '', 'Open payment provider');
-      link.href = redirect.href;
-      link.target = '_blank';
-      link.rel = 'noopener';
-      status.append(link, document.createTextNode('. Payment stays pending until the backend confirms settlement.'));
-      button.textContent = 'Payment pending';
-    } catch {
-      status.textContent = 'Could not start the team payment. Check your connection and try again.';
-      button.disabled = false;
-      button.textContent = 'Try team payment again';
-    } finally {
-      busy = false;
+    const result = await startTeamCheckout(activeTeamId);
+    busy = false;
+    if (result.ok || result.code === 'TEAM_PAYMENT_PENDING') {
+      renderRoster({ ...activeTeam, payment_pending: true }, result.ok ? result.data : undefined);
+      return;
     }
+    const error = errorMessage(result, 'Team payment');
+    putStatus(feedback, error.message, error.link);
+    button.disabled = false;
+    button.textContent = 'Try team payment again';
   }
 
   async function openRoster(teamId) {
@@ -281,7 +291,7 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
     busy = false;
     if (!result.ok) {
       const error = errorMessage(result, 'Team');
-      putStatus(status, error.message, error.link);
+      putStatus(status, error.message, result.code === 'TEAM_PAYMENT_PENDING' ? ['/me/#open-checkouts', 'Manage checkout'] : error.link);
       return;
     }
     if (action === 'remove') renderRoster(result.data.team);
@@ -300,8 +310,7 @@ function createTeamManager(parent, eventName, minimumTeamSize) {
       return;
     }
     removeSavedTeam(activeTeamId);
-    clearRoster(result.data.message || 'Team deleted.');
-    input.value = '';
+    onDeleted();
   }
 
   form.addEventListener('submit', (event) => {
@@ -364,7 +373,17 @@ export function mountRegistrationControl(root, eventName, liveEvent, loadCategor
   let checked = false;
 
   function showManager() {
-    if (!manager) manager = createTeamManager(root, eventName, minimumTeamSize);
+    if (!manager) manager = createTeamManager(root, eventName, minimumTeamSize, () => {
+      manager.element.remove();
+      manager = undefined;
+      manage.hidden = true;
+      manage.setAttribute('aria-expanded', 'false');
+      register.textContent = 'Create team';
+      register.disabled = false;
+      help.textContent = 'Register as team leader to get a Team ID.';
+      status.textContent = 'Team deleted.';
+      register.focus({ preventScroll: true });
+    });
     manage.hidden = false;
     manager.element.hidden = false;
     manage.setAttribute('aria-expanded', 'true');

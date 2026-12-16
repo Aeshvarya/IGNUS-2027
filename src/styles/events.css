@@ -54,7 +54,7 @@ html { scroll-padding-top: 6rem; }
 
 /* pop-up */
 .ev-pop { --c: var(--rani); width: min(58rem, calc(100vw - 1.5rem)); max-height: min(44rem, calc(100svh - 2rem)); padding: 0; color: var(--paper); background: var(--ink); border: 3px solid var(--paper); border-radius: 10px; box-shadow: 10px 10px 0 var(--c); overflow: hidden; }
-.ev-pop[open] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
+.ev-pop[open] { display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); }
 .ev-pop::backdrop { background: rgba(13, 6, 24, .8); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
 .ev-pop.is-in { animation: ev-pop-in .35s cubic-bezier(.2, .9, .3, 1.2) both; }
 @keyframes ev-pop-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
@@ -63,7 +63,7 @@ html { scroll-padding-top: 6rem; }
 .ev-pop-art img { width: 100%; height: auto; max-height: 22rem; object-fit: contain; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .5)); }
 .ev-pop.is-in .ev-pop-art img { animation: art-in .8s cubic-bezier(.2, .9, .25, 1.15) both; }
 .ev-pop-section { position: absolute; left: 1rem; top: 1rem; padding: .3rem .6rem; font-family: var(--f-pop); font-size: .64rem; text-transform: uppercase; color: var(--ink); background: var(--c); border: 2px solid var(--ink); transform: rotate(-3deg); }
-.ev-pop-body { position: relative; display: grid; align-content: start; gap: .8rem; padding: clamp(1.2rem, 3vw, 2rem); overflow-y: auto; overscroll-behavior: contain; }
+.ev-pop-body { position: relative; min-height: 0; min-width: 0; display: grid; align-content: start; gap: .8rem; padding: clamp(1.2rem, 3vw, 2rem); overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-gutter: stable; }
 .ev-pop-close { justify-self: end; margin: -.4rem -.4rem 0 0; min-height: 36px; padding: .3rem .8rem; font-family: var(--f-hud); font-size: .64rem; letter-spacing: .12em; text-transform: uppercase; color: var(--paper); background: transparent; border: 1.5px solid var(--line-shift); border-radius: 6px; cursor: pointer; }
 .ev-pop-close:hover { border-color: var(--c); color: var(--c); }
 .ev-pop-alias { margin: -.4rem 0 0; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }

@@ -251,3 +251,6 @@
 .ca-msg { font-family: var(--f-hud); font-size: var(--t-s); color: var(--lilac); }
 .ca-msg:empty { display: none; }
 .ca-form .btn { justify-self: start; }
+
+.team-payment { display: grid; gap: .65rem; width: 100%; padding-top: .8rem; border-top: 1px solid var(--line-shift); justify-items: start; }
+.team-payment p { margin: 0; overflow-wrap: anywhere; }
