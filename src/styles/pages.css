@@ -70,22 +70,33 @@
 /* event page (/events/<card>/) */
 .ev-sec-sticker { color: var(--ink); background: var(--sec); }
 .ev-page-alias { margin: 0; font-family: var(--f-hud); font-size: var(--t-xs); letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
-.ev-page-list { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: .55rem; }
-.ev-page-list li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; padding: .6rem .8rem; border: 1.5px solid var(--line-shift); border-left: 4px solid var(--c); border-radius: 6px; color: var(--paper); }
+.ev-page-list { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+.ev-page-list > li { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; padding: .6rem .8rem; border: 1.5px solid var(--line-shift); border-left: 4px solid var(--c); border-radius: 6px; color: var(--paper); }
 .ev-page-list b { font-weight: 600; }
 .ev-page-event-title { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .5rem; width: 100%; }
 .event-registration { display: grid; gap: .55rem; width: 100%; }
 .registration-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.registration-status, .registration-unavailable { margin: 0; color: var(--lilac); font-size: var(--t-xs); }
+.registration-status, .registration-unavailable, .registration-help { margin: 0; color: var(--lilac); font-size: var(--t-xs); }
+.registration-status:empty, .registration-help:empty { display: none; }
 .registration-unavailable { color: var(--saffron); }
-.team-manager { display: grid; gap: .7rem; margin-top: .7rem; padding: 1rem; }
+.team-manager { display: grid; gap: .7rem; min-width: 0; margin-top: .4rem; padding: clamp(.75rem, 2vw, 1rem); }
+.team-roster { display: grid; gap: .65rem; justify-items: start; min-width: 0; }
+.team-roster > p { margin: 0; overflow-wrap: anywhere; }
+.team-identifier { font-weight: 700; }
+.team-roster > ul, .team-roster > form { width: 100%; }
 .team-manager[hidden] { display: none !important; }
 .team-manager > h3, .team-manager h4 { margin: 0; font-family: var(--f-pop); font-weight: 400; text-transform: uppercase; color: var(--paper); }
 .team-manager > h3 { font-size: var(--t-m); }
 .team-manager > p { margin: 0; font-size: var(--t-xs); color: var(--lilac); }
 .team-lookup, .team-add-member { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: .6rem; }
-.team-lookup .field, .team-add-member .field { margin: 0; }
-.team-lookup input, .team-add-member input { width: 100%; }
+@media (max-width: 560px) {
+  .team-lookup, .team-add-member { grid-template-columns: minmax(0, 1fr); }
+  .team-lookup .btn, .team-add-member .btn { justify-self: start; }
+}
+.team-lookup[hidden], .team-manager [hidden], .team-status:empty { display: none; }
+.team-field { display: grid; gap: .35rem; min-width: 0; font-size: var(--t-xs); color: var(--lilac); }
+.team-field input { width: 100%; min-height: 3rem; padding: .65rem .75rem; border: 1px solid var(--line-shift); border-radius: 4px; background: var(--ink); color: var(--paper); font: inherit; }
+.team-add-member > small { grid-column: 1 / -1; color: var(--lilac); }
 .saved-teams > p { margin: 0 0 .3rem; }
 .saved-team-list, .team-member-list { list-style: none; margin: .4rem 0; padding: 0; display: grid; gap: .4rem; }
 .saved-team-list button { max-width: 100%; overflow-wrap: anywhere; }

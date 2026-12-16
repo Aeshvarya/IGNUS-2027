@@ -87,6 +87,16 @@ export function startContingentCheckout(passTypeId: number, members: string[]): 
   return request('/payments/erp/contingent/', { method: 'POST', body: { pass_type_id: passTypeId, members }, session: true });
 }
 
+export type OpenContingentCheckout = Checkout & { member_count: number };
+
+export function getOpenContingentCheckouts(): Promise<ApiResult<OpenContingentCheckout[]>> {
+  return request('/payments/erp/contingent/pending/', { session: true });
+}
+
+export function cancelContingentCheckout(ref: string): Promise<ApiResult<void>> {
+  return request(`/payments/erp/contingent/${encodeURIComponent(ref)}/cancel/`, { method: 'POST', session: true });
+}
+
 export function startTeamCheckout(teamId: string): Promise<ApiResult<Checkout>> {
   return request('/payments/erp/team/', { method: 'POST', body: { team_id: teamId }, session: true });
 }
@@ -99,8 +109,8 @@ export function getUserProfileDetails(): Promise<ApiResult<UserProfileDetails>> 
   return request('/api/accounts/user-profile-details/', { session: true });
 }
 
-export function getEventCategory(referenceName: string): Promise<ApiResult<{ events: Array<{ name: string; is_registered: boolean; team_event: boolean }> }>> {
-  return request(`/events/list/${encodeURIComponent(referenceName)}/`, { session: true });
+export function getEventCategory(referenceName: string): Promise<ApiResult<{ events: Array<{ name: string; is_registered: boolean; team_event: boolean; min_team_size: number }> }>> {
+  return request(`/events/list/${encodeURIComponent(referenceName)}/`, { session: true, cache: 'no-store' });
 }
 
 export function getTeamDetails(teamId: string): Promise<ApiResult<Team>> {

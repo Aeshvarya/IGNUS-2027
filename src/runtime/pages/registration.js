@@ -1,3 +1,4 @@
+import { getMe } from '../../lib/api/accounts';
 import {
   inviteTeamMember,
   deleteTeam,
@@ -60,23 +61,22 @@ async function loadProfileCode() {
   return result.ok && typeof result.data.registration_code === 'string' ? result.data.registration_code : null;
 }
 
-function createTeamManager(parent, initialTeamId, eventName) {
+function createTeamManager(parent, eventName, minimumTeamSize) {
   const wrapper = node('section', 'team-manager panel-ink');
   wrapper.hidden = true;
   const title = node('h3', 'section-title', 'Team roster');
-  const description = node('p', '', 'Use the Team ID returned by registration or a team ID shared with you. The server checks access before showing a roster.');
+  const description = node('p', '', 'Enter your Team ID to open your roster.');
   const form = node('form', 'team-lookup');
-  const label = node('label', 'field');
+  const label = node('label', 'team-field');
   const input = document.createElement('input');
   input.type = 'text';
   input.name = 'team_id';
   input.maxLength = 30;
   input.autocomplete = 'off';
   input.placeholder = ' ';
-  input.value = initialTeamId || '';
   input.required = true;
   const labelText = node('span', '', 'Team ID');
-  label.append(input, labelText);
+  label.append(labelText, input);
   const openButton = node('button', 'btn btn-ghost', 'Open roster');
   openButton.type = 'submit';
   form.append(label, openButton);
@@ -108,7 +108,7 @@ function createTeamManager(parent, initialTeamId, eventName) {
 
   function addSavedTeamButtons() {
     if (!profileCode) return;
-    const teams = readStoredTeams(profileCode);
+    const teams = readStoredTeams(profileCode).filter((team) => team.eventName === eventName);
     if (!teams.length) return;
     const heading = node('p', 'label', 'Saved team IDs for this account');
     const list = node('ul', 'saved-team-list');
@@ -133,15 +133,16 @@ function createTeamManager(parent, initialTeamId, eventName) {
 
   function clearRoster(message = '') {
     roster.replaceChildren();
+    form.hidden = description.hidden = saved.hidden = false;
     activeTeam = null;
     status.textContent = message;
-    status.setAttribute('role', message ? 'status' : 'status');
   }
 
   function renderRoster(team) {
     activeTeam = team;
     activeTeamId = team.id;
     input.value = team.id;
+    const identifier = node('p', 'team-identifier', `Team ID ${team.id}`);
     const heading = node('h4', '', 'Leader');
     const leader = node('p', '', `${team.leader.name} · ${team.leader.id}`);
     const membersTitle = node('h4', '', `Members (${team.members.length})`);
@@ -157,15 +158,12 @@ function createTeamManager(parent, initialTeamId, eventName) {
       }
       list.append(item);
     }
-    roster.replaceChildren(heading, leader, membersTitle, list);
-    const payButton = node('button', 'btn btn-primary', 'Pay team event fee');
-    payButton.type = 'button';
-    payButton.addEventListener('click', () => void startTeamPayment(payButton));
-    roster.append(payButton);
+    form.hidden = description.hidden = saved.hidden = true;
+    roster.replaceChildren(identifier, heading, leader, membersTitle, list);
     if (profileCode && profileCode === team.leader.id) {
       const atCapacity = team.members.length + 1 >= team.max_team_size;
       const addForm = node('form', 'team-add-member');
-      const addLabel = node('label', 'field');
+      const addLabel = node('label', 'team-field');
       const memberInput = document.createElement('input');
       memberInput.type = 'text';
       memberInput.name = 'member';
@@ -173,7 +171,7 @@ function createTeamManager(parent, initialTeamId, eventName) {
       memberInput.autocomplete = 'off';
       memberInput.placeholder = ' ';
       memberInput.required = true;
-      addLabel.append(memberInput, node('span', '', 'Participant registration code'));
+      addLabel.append(node('span', '', 'Participant registration code'), memberInput);
       const add = node('button', 'btn btn-primary', atCapacity ? 'Team full' : 'Send invitation');
       add.type = 'submit';
       add.disabled = atCapacity;
@@ -191,6 +189,16 @@ function createTeamManager(parent, initialTeamId, eventName) {
     } else if (profileCode) {
       roster.append(node('p', 'team-permission', 'Only the team leader can change this roster.'));
     }
+
+    const payButton = node('button', 'btn btn-primary', 'Pay team event fee');
+    payButton.type = 'button';
+    const remaining = minimumTeamSize - team.members.length - 1;
+    payButton.disabled = remaining > 0;
+    payButton.addEventListener('click', () => void startTeamPayment(payButton));
+    if (remaining > 0) {
+      roster.append(node('p', 'registration-help', `Add ${remaining} more ${remaining === 1 ? 'member' : 'members'} before paying the team fee.`));
+    }
+    roster.append(payButton);
   }
 
   async function startTeamPayment(button) {
@@ -256,7 +264,7 @@ function createTeamManager(parent, initialTeamId, eventName) {
     }
     await ensureProfileCode();
     renderRoster(result.data);
-    status.textContent = 'Roster loaded.';
+    status.textContent = '';
   }
 
   async function updateMember(action, memberCode) {
@@ -301,113 +309,172 @@ function createTeamManager(parent, initialTeamId, eventName) {
     void openRoster(input.value);
   });
   void ensureProfileCode().then(addSavedTeamButtons);
-  if (initialTeamId) void openRoster(initialTeamId);
 
   return {
     element: wrapper,
+    open: openRoster,
     async remember(teamId) {
       await ensureProfileCode();
-      const stored = saveTeamId(teamId);
+      saveTeamId(teamId);
       addSavedTeamButtons();
       input.value = teamId;
-      status.replaceChildren(document.createTextNode(stored ? 'Team ID saved for this signed-in account: ' : 'Save this team ID for later: '));
-      status.append(node('code', '', teamId));
-      void openRoster(teamId);
-      return stored;
+      await openRoster(teamId);
     },
   };
 }
 
-/** Add a registration action only after the event's backend identity has been confirmed. */
-export function mountRegistrationControl(root, eventName, liveEvent) {
-  const cleanups = [];
-  const listen = (element, event, callback) => {
-    element.addEventListener(event, callback);
-    cleanups.push(() => element.removeEventListener(event, callback));
+/** Share a category request across all events in the current view. */
+export function registrationCatalog() {
+  const categories = new Map();
+  return (event) => {
+    if (!categories.has(event.category)) {
+      categories.set(event.category, getEventCategory(event.category).then((result) => {
+        if (!result.ok) categories.delete(event.category);
+        return result;
+      }));
+    }
+    return categories.get(event.category);
   };
-  const status = node('p', 'registration-status');
-  status.setAttribute('role', 'status');
-  status.setAttribute('aria-live', 'polite');
-  const actions = node('div', 'registration-actions');
+}
+
+export function mountRegistrationControl(root, eventName, liveEvent, loadCategory) {
   root.replaceChildren();
   if (!liveEvent?.live || !liveEvent?.category) {
-    root.append(node('p', 'registration-unavailable', 'Registration is unavailable until this event mapping is confirmed.'), status);
-  } else {
-    const register = node('button', 'btn btn-primary', 'Register');
-    register.type = 'button';
-    const login = node('a', 'btn btn-ghost', 'Sign in');
-    login.href = '/login/';
-    login.hidden = true;
-    const passes = node('a', 'btn btn-ghost', 'View passes');
-    passes.href = '/passes/';
-    passes.hidden = true;
-    const profile = node('a', 'btn btn-ghost', 'Complete profile');
-    profile.href = '/profile/';
-    profile.hidden = true;
-    actions.append(register, login, passes, profile);
-    root.append(actions, status);
-    let busy = false;
-    listen(register, 'click', async () => {
-      if (busy) return;
-      busy = true;
-      register.disabled = true;
-      register.textContent = 'Registering…';
-      status.textContent = 'Sending registration…';
-      const result = await registerForEvent(liveEvent.live);
-      if (!result.ok) {
-        const error = errorMessage(result, 'Event');
-        putStatus(status, error.message, error.link);
-        login.hidden = result.status !== 401;
-        passes.hidden = result.status !== 402;
-        profile.hidden = result.status !== 403;
-        if (result.status === 406) {
-          register.textContent = 'Already registered';
-          return;
-        }
-        busy = false;
-        register.disabled = false;
-        register.textContent = 'Try again';
-        return;
-      }
-      const message = typeof result.data?.Message === 'string' ? result.data.Message : 'Registration received.';
-      status.textContent = message;
-      if (typeof result.data?.Team_ID === 'string' && result.data.Team_ID.trim()) {
-        const saved = await manager.remember(result.data.Team_ID);
-        status.textContent = saved
-          ? 'Team registered. Its returned Team ID is saved for this account.'
-          : 'Team registered. Save the returned Team ID shown below; account scoping was unavailable.';
-        manager.element.hidden = false;
-      } else {
-        const refreshed = await getEventCategory(liveEvent.category);
-        const event = refreshed.ok && Array.isArray(refreshed.data.events)
-          ? refreshed.data.events.find((item) => item.name === liveEvent.live)
-          : null;
-        status.textContent = event?.is_registered
-          ? 'Registration confirmed in the live event list.'
-          : 'Registration was accepted, but the live event list has not confirmed it yet.';
-      }
-      register.textContent = 'Registered';
-      register.disabled = true;
-    });
+    root.append(node('p', 'registration-unavailable', 'Registration is currently unavailable for this event.'));
+    return () => {};
   }
 
-  const manage = node('button', 'btn btn-ghost team-toggle', 'Manage a team by ID');
+  const actions = node('div', 'registration-actions');
+  const register = node('button', 'btn btn-primary', 'Checking registration…');
+  register.type = 'button';
+  const status = node('p', 'registration-status');
+  status.setAttribute('role', 'status');
+  const help = node('p', 'registration-help');
+  const manage = node('button', 'btn btn-ghost team-toggle', 'Manage team');
   manage.type = 'button';
-  const manager = createTeamManager(root, '', eventName || liveEvent?.live || '');
-  manage.addEventListener('click', () => { manager.element.hidden = !manager.element.hidden; });
-  root.insertBefore(manage, manager.element);
+  manage.hidden = true;
+  manage.setAttribute('aria-expanded', 'false');
+  actions.append(register, manage);
+  root.append(actions, help, status);
+  let alive = true;
+  let manager;
+  let teamEvent = false;
+  let minimumTeamSize = 1;
+  let registrationName = liveEvent.live;
+  let checked = false;
 
-  return () => cleanups.forEach((remove) => remove());
+  function showManager() {
+    if (!manager) manager = createTeamManager(root, eventName, minimumTeamSize);
+    manage.hidden = false;
+    manager.element.hidden = false;
+    manage.setAttribute('aria-expanded', 'true');
+    manage.textContent = 'Close roster';
+    return manager;
+  }
+
+  function registered() {
+    register.textContent = teamEvent ? 'Team registered' : 'Registered';
+    register.disabled = true;
+    help.textContent = '';
+  }
+
+  async function checkRegistration() {
+    register.disabled = true;
+    register.textContent = 'Checking registration…';
+    status.replaceChildren();
+    const result = await loadCategory(liveEvent);
+    if (!alive) return;
+    if (!result.ok) {
+      const error = errorMessage(result, 'Event');
+      putStatus(status, error.message, error.link);
+      register.textContent = 'Retry registration check';
+      register.disabled = false;
+      return;
+    }
+    const events = result.data.events || [];
+    const event = events.find((item) => item.name === liveEvent.live)
+      || events.find((item) => item.name === liveEvent.alternate);
+    if (!event) {
+      register.textContent = 'Registration unavailable';
+      status.textContent = 'Registration is currently unavailable for this event.';
+      return;
+    }
+    registrationName = event.name;
+    teamEvent = event.team_event;
+    minimumTeamSize = event.min_team_size || 1;
+    manage.hidden = !teamEvent || !event.is_registered;
+    register.textContent = teamEvent ? 'Create team' : 'Register';
+    help.textContent = teamEvent ? 'Register as team leader to get a Team ID.' : '';
+    checked = true;
+    if (event.is_registered) registered();
+    else register.disabled = false;
+  }
+
+  void checkRegistration();
+
+  manage.addEventListener('click', async () => {
+    if (manager && !manager.element.hidden) {
+      manager.element.hidden = true;
+      manage.setAttribute('aria-expanded', 'false');
+      manage.textContent = 'Manage team';
+      return;
+    }
+    const roster = showManager();
+    const me = await getMe();
+    if (!alive || roster.element.hidden || !me.ok) return;
+    const team = me.data.events.find((event) => event.name === registrationName)?.team;
+    if (team) await roster.open(team.id);
+  });
+
+  register.addEventListener('click', async () => {
+    if (!checked) {
+      await checkRegistration();
+      return;
+    }
+    register.disabled = true;
+    status.textContent = teamEvent ? 'Creating team…' : 'Registering…';
+    const result = await registerForEvent(registrationName);
+    if (!alive) return;
+    if (!result.ok) {
+      const error = errorMessage(result, 'Event');
+      putStatus(status, error.message, error.link);
+      if (result.status === 406) {
+        const me = await getMe();
+        if (!alive) return;
+        const team = me.ok && me.data.events.find((event) => event.name === registrationName)?.team;
+        if (team) {
+          teamEvent = true;
+          await showManager().remember(team.id);
+          status.textContent = 'Your team is already registered.';
+        }
+        registered();
+        return;
+      }
+      register.disabled = false;
+      return;
+    }
+    const teamID = result.data?.Team_ID;
+    if (typeof teamID === 'string' && teamID.trim()) {
+      teamEvent = true;
+      status.textContent = 'Team created. Invite participants from the roster below.';
+      await showManager().remember(teamID);
+    } else {
+      status.textContent = 'Registration complete.';
+    }
+    registered();
+  });
+  return () => { alive = false; };
 }
 
 /** Wire the registration slots rendered on /events/[slug]/. */
 export function mountEventDetails() {
   const slots = [...document.querySelectorAll('[data-registration-controls]')];
+  const loadCategory = registrationCatalog();
   const cleanup = slots.map((slot) => {
     const name = slot.dataset.registrationName || '';
     const category = slot.dataset.registrationCategory || '';
-    const mapped = name && category ? { live: name, category } : null;
-    return mountRegistrationControl(slot, name, mapped);
+    const mapped = name && category ? { live: name, category, alternate: slot.dataset.registrationAlternate } : null;
+    return mountRegistrationControl(slot, name, mapped, loadCategory);
   });
   return () => cleanup.forEach((remove) => remove());
 }

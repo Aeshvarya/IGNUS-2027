@@ -30,6 +30,7 @@ type Options = {
   session?: boolean;
   /** A cold backend can take a while to answer. */
   timeoutMs?: number;
+  cache?: RequestCache;
   /** Called once if no response has arrived after SLOW_MS: show a "waking up the servers" note. */
   onSlow?: () => void;
 };
@@ -73,7 +74,7 @@ function refreshSession(): Promise<boolean> {
 }
 
 async function send(path: string, opts: Options): Promise<Response | null> {
-  const { method = 'GET', body, session = false, timeoutMs = 90000, onSlow } = opts;
+  const { method = 'GET', body, session = false, timeoutMs = 90000, onSlow, cache } = opts;
   const headers: Record<string, string> = { Accept: 'application/json' };
   const isForm = typeof FormData !== 'undefined' && body instanceof FormData;
   if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json';
@@ -86,6 +87,7 @@ async function send(path: string, opts: Options): Promise<Response | null> {
       headers,
       body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
       credentials: session ? 'include' : 'omit',
+      cache,
       signal: ctrl.signal,
     });
   } catch {

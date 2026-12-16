@@ -5,7 +5,7 @@
  *   node scripts/check-event-map.mjs https://api.example   # another base
  *   node scripts/check-event-map.mjs [base] --write        # also save the confirmed matches
  *
- * An entry is confirmed when an event with that exact live name appears in GET /events/list/
+ * An entry is confirmed when its exact live name or configured alternate appears in GET /events/list/
  * AND in its category's GET /events/list/{category}/. Case-only differences are reported, not fixed.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -34,11 +34,13 @@ for (const ref of new Set(Object.values(map.events).map((e) => e.category))) {
 
 const rows = { ok: [], caseOnly: [], wrongCategory: [], missing: [] };
 for (const [name, e] of Object.entries(map.events)) {
-  if (!liveNames.has(e.live)) {
-    const near = lower.get(e.live.toLowerCase());
+  const names = [e.live, e.alternate].filter(Boolean);
+  const matches = names.filter((candidate) => liveNames.has(candidate));
+  if (!matches.length) {
+    const near = names.map((candidate) => lower.get(candidate.toLowerCase())).find(Boolean);
     (near ? rows.caseOnly : rows.missing).push(near ? `${name}: live name is "${near}"` : name);
     e.confirmed = false;
-  } else if (!categories[e.category]?.has(e.live)) {
+  } else if (!matches.some((candidate) => categories[e.category]?.has(candidate))) {
     rows.wrongCategory.push(`${name}: not in category "${e.category}"`);
     e.confirmed = false;
   } else {
@@ -46,7 +48,7 @@ for (const [name, e] of Object.entries(map.events)) {
     e.confirmed = true;
   }
 }
-const mapped = new Set(Object.values(map.events).map((e) => e.live));
+const mapped = new Set(Object.values(map.events).flatMap((e) => [e.live, e.alternate].filter(Boolean)));
 const unmapped = all.map((e) => e.name).filter((n) => !mapped.has(n));
 
 console.log(`\nAPI ${base}: ${all.length} live events\n`);

@@ -11,6 +11,8 @@ export type LiveEvent = {
   card: string;
   /** Exact event name the API expects in register/deregister and event-type calls. */
   live: string;
+  /** An older backend name for the same event. */
+  alternate?: string;
   /** Category reference_name for GET /events/list/{reference_name}/. */
   category: string;
   /** True once checked against the live API (scripts/check-event-map.mjs). */

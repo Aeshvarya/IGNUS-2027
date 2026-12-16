@@ -54,7 +54,7 @@ const title = d.alias ? `${d.name} (${d.alias})` : d.name;
                     {details?.flagship && <span class="ev-page-flag">Flagship</span>}
                     {details?.teamSize && <span class="ev-page-team">{details.teamSize}</span>}
                   </div>
-                  {!walkIn && <div class="event-registration" data-registration-controls data-registration-name={live?.live ?? ''} data-registration-category={live?.category ?? ''}></div>}
+                  {!walkIn && <div class="event-registration" data-registration-controls data-registration-name={live?.live ?? ''} data-registration-category={live?.category ?? ''} data-registration-alternate={live?.alternate ?? ''}></div>}
                 </li>
             );
           })}

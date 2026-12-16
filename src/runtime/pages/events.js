@@ -1,5 +1,5 @@
 import { avatarSrc } from '../avatar-art.js';
-import { mountRegistrationControl } from './registration.js';
+import { mountRegistrationControl, registrationCatalog } from './registration.js';
 
 /**
  * Events page: opens the pop-up for a line-up card (its events, venue, date and registration),
@@ -38,6 +38,7 @@ export function mountEventBoard() {
     $('[data-ev-pop-blurb]').textContent = d.blurb;
 
     const list = $('[data-ev-pop-list]');
+    const loadCategory = registrationCatalog();
     list.replaceChildren(...d.events.map((ev) => {
       const li = el('li');
       li.append(el('b', null, ev.name));
@@ -45,7 +46,7 @@ export function mountEventBoard() {
       if (ev.teamSize) li.append(el('span', 'ev-pop-team', ev.teamSize));
       if (!d.walkIn) {
         const controls = el('div', 'event-registration');
-        registrationCleanups.push(mountRegistrationControl(controls, ev.name, ev.live));
+        registrationCleanups.push(mountRegistrationControl(controls, ev.name, ev.live, loadCategory));
         li.append(controls);
       }
       return li;

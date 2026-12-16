@@ -110,6 +110,7 @@ export function mountPasses() {
   const loginLink = dialog.querySelector('[data-checkout-login]');
   const modeField = dialog.querySelector('[data-contingent-members]');
   const membersInput = dialog.querySelector('[data-contingent-input]');
+  const openCheckoutsLink = dialog.querySelector('[data-open-checkouts-link]');
   const couponBox = dialog.querySelector('[data-checkout-coupon]');
   const couponState = dialog.querySelector('[data-coupon-state]');
   const couponInput = dialog.querySelector('[data-coupon-input]');
@@ -273,6 +274,7 @@ export function mountPasses() {
     couponBox.hidden = true;
     membersInput.value = '';
     modeField.hidden = true;
+    openCheckoutsLink.hidden = true;
     dialog.querySelector('input[name="checkout-mode"][value="pass"]').checked = true;
     checkoutStart.disabled = false;
     checkoutStart.textContent = 'Continue';
@@ -357,6 +359,7 @@ export function mountPasses() {
   on(dialog, 'change', (event) => {
     if (event.target instanceof HTMLInputElement && event.target.name === 'checkout-mode') {
       modeField.hidden = event.target.value !== 'contingent';
+      openCheckoutsLink.hidden = modeField.hidden;
     }
   });
   on(dialog.querySelector('[data-checkout-start]'), 'click', startCheckout);

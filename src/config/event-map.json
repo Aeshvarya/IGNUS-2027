@@ -9,9 +9,10 @@
     },
     "Aayaam": {
       "card": "aayaam",
-      "live": "Aayaam",
+      "live": "Nukkad",
+      "alternate": "Aayaam",
       "category": "flagship",
-      "confirmed": false
+      "confirmed": true
     },
     "Antarang": {
       "card": "antarang",

@@ -2,6 +2,7 @@ import { AVATARS, AVATAR_KEYS, SITE } from '../../config/site.js';
 import { state, setAvatar } from '../state.js';
 import { mountAvatarArt } from '../avatar-art.js';
 import { navigate } from 'astro:transitions/client';
+import { mountOpenCheckouts } from './open-checkouts.js';
 import { respondToTeamInvitation } from '../../lib/api/commerce';
 import { getMe, deregister, logout } from '../../lib/api/accounts.js';
 
@@ -330,6 +331,7 @@ export function mountMe() {
     if (me.avatar && AVATARS[me.avatar] && !state.avatar) setAvatar(me.avatar);
     $('[data-me-dash]').hidden = false;
     renderAll(true);
+    if (!demo) cleanups.push(mountOpenCheckouts($('#open-checkouts')));
   })();
 
   return () => { alive = false; clearTimeout(toastT); art.destroy(); cleanups.forEach((fn) => fn()); };
