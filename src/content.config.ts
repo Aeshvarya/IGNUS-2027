@@ -71,11 +71,8 @@ const sponsors = defineCollection({
 const team = defineCollection({
   loader: file('src/content/team.json'),
   schema: z.object({
-    name: z.string(),
-    role: z.string(),
     vertical: z.string(),
-    photo: z.string().nullable().optional(),
-    email: z.string().email().nullable().optional(),
+    heads: z.array(z.string().min(1)).default([]),
     order: z.number().default(100),
   }),
 });
