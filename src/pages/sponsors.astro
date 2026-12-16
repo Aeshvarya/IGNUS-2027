@@ -1,24 +1,201 @@
 ---
+/**
+ * Sponsors: the open marketing page for brands thinking of backing IGNUS.
+ * Story: why IGNUS → who backed us before → where your brand lives → who to talk to → pay.
+ * Content lives in src/config/sponsors.ts; numbers the site already knows are computed here.
+ */
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
 import Footer from '../components/Footer.astro';
-import { SITE } from '../config/site';
+import { SITE, PRAKRITI } from '../config/site';
+import { PAST_SPONSORS, SPONSORS_ARE_PLACEHOLDER, HEADS, REACH, LOADOUT } from '../config/sponsors';
 import '../styles/pages.css';
+import '../styles/sponsors.css';
 
+const lineup = await getCollection('lineup');
+const pronites = await getCollection('pronites');
+const events = lineup
+  .filter((c) => c.data.section !== 'pronite')
+  .reduce((n, c) => n + Math.max(1, c.data.events.length), 0);
+
+const stats = [
+  { value: String(SITE.dates.days), label: 'Days of fest' },
+  { value: String(events), label: 'Events & experiences' },
+  { value: String(pronites.length), label: 'Pronite nights' },
+  ...REACH.filter((r) => r.value),
+];
+
+const TONES = ['var(--rani)', 'var(--acid)', 'var(--portal)', 'var(--saffron)', 'var(--jodhpur)', 'var(--lilac)'];
+const mono = (name: string) => name.split(/\s+/).map((w) => (/^\d+$/.test(w) ? w : w[0] ?? '')).join('').slice(0, 3).toUpperCase();
+const orbit = PAST_SPONSORS.slice(0, 8);
+const ticker = PAST_SPONSORS.map((s) => s.name);
+
+const fmtPhone = (p: string) => (p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : p);
+const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const RARITY = { legendary: 'Legendary', epic: 'Epic', rare: 'Rare' } as const;
+const csr = PRAKRITI.achievements.slice(0, 3);
 ---
-<Base page="sponsors" title="Sponsors" description="The brands that power IGNUS '27 at IIT Jodhpur.">
+<Base page="sponsors" title="Sponsors" description="Partner with IGNUS ’27, IIT Jodhpur’s annual fest: the brands that backed us before, where your brand shows up, and who to talk to.">
   <div class="page-scrim" aria-hidden="true"></div>
-  <div class="page">
-    <PageHero kicker="Allies" sticker="s-cyan" title="Powered by" lede="IGNUS runs on the support of our partners. Thank you for keeping the circle lit." />
-    <div data-live-directory="sponsors">
-      <p class="pass-live-state" data-directory-state role="status" aria-live="polite">Loading sponsor directory…</p>
-      <button class="btn btn-ghost" type="button" data-directory-retry hidden>Retry</button>
-      <div data-directory-content></div>
-    </div>
-    <section class="panel-ink">
-      <h2 class="section-title">Partner with IGNUS</h2>
-      <p class="page-lede">Put your brand in front of thousands of students across four days.{SITE.email ? ' Write to us and we will send the deck.' : ' Sponsorship contacts will be listed here.'}</p>
-      {SITE.email && <div class="actions"><a class="btn btn-primary" href={`mailto:${SITE.email}?subject=Sponsoring IGNUS '27`}>Get the deck</a></div>}
+  <div class="page sp-page">
+
+    <!-- 1. Hero: the magic circle, with past allies orbiting it -->
+    <header class="sp-hero">
+      <div class="sp-hero-text">
+        <p class="sticker s-cyan">Partner with IGNUS</p>
+        <h1 class="page-title sp-title" data-reveal="lines">Power the Shift</h1>
+        <p class="page-lede">Four days where academic gravity switches off and {SITE.college} turns into another world. Put your brand where the portal opens, in front of a crowd that came to feel something.</p>
+        <div class="sp-ctas">
+          <a class="btn btn-primary" href="#sp-heads">Talk to us</a>
+          <a class="btn btn-ghost" href="/sponsors/pay/">Pay as a partner</a>
+        </div>
+      </div>
+      <div class="sp-circle" aria-hidden="true">
+        <span class="sp-ring r1"></span><span class="sp-ring r2"></span><span class="sp-core"></span>
+        <ul class="sp-orbit" style={`--n:${orbit.length}`}>
+          {orbit.map((s, i) => (
+            <li style={`--i:${i};--tone:${TONES[i % TONES.length]}`}>
+              <span class="sp-chip">{s.logo ? <img src={s.logo} alt="" loading="lazy" decoding="async" /> : mono(s.name)}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </header>
+
+    <!-- 2. Numbers the site can stand behind -->
+    <ul class="sp-stats" data-stagger aria-label="IGNUS in numbers">
+      {stats.map((s) => {
+        const m = s.value.match(/^([^\d]*)([\d,]+)(.*)$/);
+        return (
+          <li>
+            <b>{m ? <>{m[1]}<span data-count={m[2].replace(/,/g, '')}>{m[2]}</span>{m[3]}</> : s.value}</b>
+            <span>{s.label}</span>
+          </li>
+        );
+      })}
+    </ul>
+
+    <!-- 3. Hall of allies: the brands that backed earlier editions -->
+    <section class="sp-band" aria-labelledby="sp-allies">
+      <div class="sp-head">
+        <p class="sticker s-rani">Hall of allies</p>
+        <h2 class="sp-h2" id="sp-allies">They crossed before you</h2>
+        <p class="page-lede">The brands that backed earlier editions of IGNUS.</p>
+      </div>
+      <div class="sp-ticker" aria-hidden="true">
+        <div class="sp-ticker-track">
+          {[0, 1].map(() => <span>{ticker.map((t) => <><b>{t}</b><i>✦</i></>)}</span>)}
+        </div>
+      </div>
+      {SPONSORS_ARE_PLACEHOLDER && <p class="sp-note">Logos of past sponsors go up here soon.</p>}
+      <ul class="sp-wall" data-stagger>
+        {PAST_SPONSORS.map((s, i) => {
+          const Tag = s.url ? 'a' : 'div';
+          const meta = [s.role, s.editions?.length ? `IGNUS ${s.editions.join(', ')}` : ''].filter(Boolean).join(' · ');
+          return (
+            <li style={`--tone:${TONES[i % TONES.length]};--tilt:${[-3, 2, -1.5, 3, -2.5, 1][i % 6]}deg`}>
+              <Tag class="sp-tile" {...(s.url ? { href: s.url, target: '_blank', rel: 'noopener sponsored' } : {})}>
+                <span class="sp-sticker">
+                  {s.logo ? <img src={s.logo} alt={s.name} loading="lazy" decoding="async" /> : <span class="sp-mono" aria-hidden="true">{mono(s.name)}</span>}
+                </span>
+                <span class="sp-name">{s.name}</span>
+                {meta && <span class="sp-meta">{meta}</span>}
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <!-- 4. What a partner unlocks -->
+    <section class="sp-band" aria-labelledby="sp-why">
+      <div class="sp-head">
+        <p class="sticker s-saffron">Why IGNUS</p>
+        <h2 class="sp-h2" id="sp-why">What you unlock</h2>
+      </div>
+      <ol class="sp-why" data-stagger>
+        <li style="--tone:var(--rani)">
+          <span class="sp-why-n" aria-hidden="true">01</span>
+          <h3>The crowd</h3>
+          <p>Students from IIT Jodhpur, colleges across India and the city of Jodhpur. Young, loud and making their first brand choices.</p>
+        </li>
+        <li style="--tone:var(--acid)">
+          <span class="sp-why-n" aria-hidden="true">02</span>
+          <h3>The stage</h3>
+          <p>Pronite headliners, flagship battles and {events} events and experiences across four days. Your brand sits where the cameras point.</p>
+        </li>
+        <li style="--tone:var(--portal)">
+          <span class="sp-why-n" aria-hidden="true">03</span>
+          <h3>The feed</h3>
+          <p>Months of build-up online before the gates open, then four days of reels, stories and recaps after. The fest outlives the weekend.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 5. The loadout: where the brand lives -->
+    <section class="sp-band" aria-labelledby="sp-loadout">
+      <div class="sp-head">
+        <p class="sticker s-blue">The loadout</p>
+        <h2 class="sp-h2" id="sp-loadout">Where your brand lives</h2>
+        <p class="page-lede">Pick the slots that fit your goals. We build the package around you, from one stall to the whole fest.</p>
+      </div>
+      <ul class="sp-loadout" data-stagger>
+        {LOADOUT.map((l, i) => (
+          <li class={`sp-slot is-${l.rarity}`}>
+            <span class="sp-slot-top"><span class="sp-slot-n">{String(i + 1).padStart(2, '0')}</span><span class="sp-rarity">{RARITY[l.rarity]}</span></span>
+            <h3>{l.name}</h3>
+            <p>{l.line}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="sp-csr">
+        <span class="label">Prakriti, our social wing, so far</span>
+        {csr.map((a) => <span><b>{a.value}</b> {a.label.toLowerCase()}</span>)}
+      </p>
+    </section>
+
+    <!-- 6. Guild masters: the two heads -->
+    <section class="sp-band" id="sp-heads" aria-labelledby="sp-heads-h">
+      <div class="sp-head">
+        <p class="sticker s-paper">Guild masters</p>
+        <h2 class="sp-h2" id="sp-heads-h">Talk to the heads</h2>
+        <p class="page-lede">Ask for the deck, a custom package or a call. We reply fast.</p>
+      </div>
+      <ul class="sp-heads">
+        {HEADS.map((h, i) => {
+          const any = h.phone || h.email || h.linkedin;
+          return (
+            <li class="sp-headcard" style={`--tone:${i ? 'var(--portal)' : 'var(--rani)'}`}>
+              <span class="sp-avatar">
+                {h.photo ? <img src={h.photo} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials(h.name)}</span>}
+              </span>
+              <div class="sp-head-id">
+                <h3>{h.name}</h3>
+                <p class="label">{h.role}</p>
+              </div>
+              {any ? (
+                <ul class="sp-contact">
+                  {h.phone && <li><a href={`tel:+91${h.phone}`}><span class="label">Call</span>{fmtPhone(h.phone)}</a><button type="button" class="sp-copy" data-copy={`+91${h.phone}`} aria-label={`Copy ${h.name}’s number`}>Copy</button></li>}
+                  {h.phone && <li><a href={`https://wa.me/91${h.phone}`} target="_blank" rel="noopener"><span class="label">WhatsApp</span>Message on WhatsApp</a></li>}
+                  {h.email && <li><a href={`mailto:${h.email}?subject=${encodeURIComponent(`Sponsoring IGNUS ’${String(SITE.edition).slice(2)}`)}`}><span class="label">Email</span>{h.email}</a><button type="button" class="sp-copy" data-copy={h.email} aria-label={`Copy ${h.name}’s email`}>Copy</button></li>}
+                  {h.linkedin && <li><a href={h.linkedin} target="_blank" rel="noopener"><span class="label">LinkedIn</span>View profile</a></li>}
+                </ul>
+              ) : (
+                <p class="sp-note">Contact details coming soon.</p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+
+    <!-- 7. Seal the pact -->
+    <section class="sp-pact" aria-labelledby="sp-pact">
+      <div>
+        <h2 class="sp-h2" id="sp-pact">Already an ally?</h2>
+        <p class="page-lede">Partner payments go through IIT Jodhpur’s official ERP portal. We will show you which one and take you there.</p>
+      </div>
+      <a class="btn btn-primary" href="/sponsors/pay/">Make a payment</a>
     </section>
   </div>
   <Footer />

@@ -1,0 +1,83 @@
+---
+/**
+ * Partner payments: sponsors, stalls and media pay through IIT Jodhpur's ERP, not this site.
+ * Each card hands off to its ERP portal (PAY_PORTALS in src/config/sponsors.ts) after a short countdown.
+ * /sponsors/pay/?for=<id> highlights one card, for links sent in emails.
+ */
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Footer from '../../components/Footer.astro';
+import { PAY_PORTALS, HEADS } from '../../config/sponsors';
+import '../../styles/pages.css';
+import '../../styles/sponsors.css';
+
+const TONES = ['var(--acid)', 'var(--rani)', 'var(--portal)', 'var(--saffron)'];
+const safe = (u: string) => /^https:\/\//i.test(u);
+const contacts = HEADS.filter((h) => h.phone || h.email);
+---
+<Base page="sponsor-pay" title="Partner payments" description="Pay IGNUS ’27 as a sponsor, stall or media partner through IIT Jodhpur’s official ERP portal.">
+  <div class="page-scrim" aria-hidden="true"></div>
+  <div class="page sp-page" data-pay>
+    <a class="back-link" href="/sponsors/">← Sponsors</a>
+    <PageHero kicker="Partner payments" sticker="s-acid" title="Seal the pact" lede="Sponsor and partner payments go through IIT Jodhpur’s official ERP portal, never through this site. Pick what you are paying for and we will take you to the right portal." />
+
+    <ul class="pay-portals" data-stagger>
+      {PAY_PORTALS.map((p, i) => (
+        <li>
+          <article class="pay-card" id={`pay-${p.id}`} data-pay-card={p.id} style={`--tone:${TONES[i % TONES.length]}`}>
+            <span class="sticker" style="background:var(--tone)">{String(i + 1).padStart(2, '0')}</span>
+            <h2>{p.title}</h2>
+            <div class="pay-text">
+              <p>{p.line}</p>
+              {p.note && <p class="pay-ref">{p.note}</p>}
+            </div>
+            {safe(p.url) ? (
+              <a class="btn btn-primary" href={p.url} rel="noopener" data-pay-go={p.title}>Pay on ERP</a>
+            ) : (
+              <span class="btn btn-primary" aria-disabled="true">Link coming soon</span>
+            )}
+          </article>
+        </li>
+      ))}
+    </ul>
+
+    <section class="sp-band" aria-labelledby="pay-before">
+      <h2 class="sp-h2" id="pay-before">Before you pay</h2>
+      <ol class="pay-steps">
+        <li><b>Keep your reference ready</b>Your agreement, booking or invoice number. Enter it as the payment reference so we can match your payment.</li>
+        <li><b>Check the amount</b>Pay the exact amount in your agreement or invoice, in rupees, with GST where it applies.</li>
+        <li><b>Save the receipt</b>The ERP shows a receipt when the payment goes through. Download it before you close the page.</li>
+        <li><b>Send it to us</b>Email or WhatsApp the receipt to one of the heads below. We confirm within a working day.</li>
+      </ol>
+    </section>
+
+    <section class="panel-ink" aria-labelledby="pay-help">
+      <h2 class="section-title" id="pay-help">Stuck or not sure which one?</h2>
+      {contacts.length ? (
+        <ul class="sp-contact">
+          {contacts.map((h) => (
+            <li>
+              {h.email ? <a href={`mailto:${h.email}?subject=${encodeURIComponent('IGNUS partner payment')}`}><span class="label">{h.name} · Email</span>{h.email}</a>
+                       : <a href={`tel:+91${h.phone}`}><span class="label">{h.name} · Call</span>+91 {h.phone}</a>}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="page-lede">Talk to the Marketing &amp; Sponsorship heads. Their details are on the <a href="/sponsors/#sp-heads">sponsors page</a>.</p>
+      )}
+    </section>
+
+    <dialog class="pay-handoff" data-pay-handoff aria-labelledby="pay-handoff-title">
+      <div class="pay-handoff-body">
+        <div class="pay-portal" aria-hidden="true"><b data-pay-count>3</b></div>
+        <h2 id="pay-handoff-title">Taking you to the ERP</h2>
+        <p data-pay-where>You are leaving IGNUS for IIT Jodhpur’s payment portal.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="#" data-pay-now>Go now</a>
+          <button class="btn btn-ghost" type="button" data-pay-cancel>Cancel</button>
+        </div>
+      </div>
+    </dialog>
+  </div>
+  <Footer />
+</Base>
