@@ -63,6 +63,14 @@ export function login(body: LoginBody): Promise<ApiResult<UserResponse>> {
   return request('/api/accounts/login/', { method: 'POST', body, session: true });
 }
 
+export function forgotPassword(email: string): Promise<ApiResult<{ message: string }>> {
+  return request('/api/accounts/forgot-password/', { method: 'POST', body: { email } });
+}
+
+export function resetPassword(token: string, password: string): Promise<ApiResult<{ message: string }>> {
+  return request('/api/accounts/reset-password/', { method: 'POST', body: { token, password }, session: true });
+}
+
 export function logout(): Promise<ApiResult<{ logged_out: boolean }>> {
   return request('/api/accounts/logout/', { method: 'POST', session: true });
 }

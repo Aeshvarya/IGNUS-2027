@@ -54,7 +54,7 @@ const STATUS_TEXT: Record<number, string> = {
 const GENERIC_ERRORS = new Set(['invalid request body', 'request fields failed validation', 'internal error', 'record not found']);
 
 /** Routes that must not trigger a token refresh when they answer 401. */
-const NO_REFRESH = ['/api/accounts/refresh/', '/api/accounts/login/', '/api/accounts/register/', '/api/accounts/logout/'];
+const NO_REFRESH = ['/api/accounts/refresh/', '/api/accounts/login/', '/api/accounts/register/', '/api/accounts/logout/', '/api/accounts/reset-password/'];
 
 let refreshing: Promise<boolean> | null = null;
 

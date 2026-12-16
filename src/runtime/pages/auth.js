@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import { register, verifyEmail, resendVerification, login, createProfile, uploadDocument, sessionHints } from '../../lib/api/accounts';
+import { register, verifyEmail, resendVerification, login, forgotPassword, resetPassword, createProfile, uploadDocument, sessionHints } from '../../lib/api/accounts';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX_FILE = 5 * 1024 * 1024;
@@ -24,6 +24,7 @@ export function mountAuth() {
   const msg = form.querySelector('[data-auth-msg]');
   const btn = form.querySelector('button[type="submit"]');
   const cleanups = [];
+  let resetToken = null;
   const on = (el, ev, fn) => { el.addEventListener(ev, fn); cleanups.push(() => el.removeEventListener(ev, fn)); };
 
   const say = (text, kind) => { msg.hidden = !text; msg.textContent = text || ''; msg.className = `auth-msg${kind ? ` is-${kind}` : ''}`; };
@@ -75,6 +76,14 @@ export function mountAuth() {
       const r = await login({ email: value('email'), password: form.elements.password.value });
       return r.ok ? { next: r.data.profile_complete ? '/me/' : '/profile/' } : { error: r.message };
     }
+    if (action === 'forgot-password') {
+      const r = await forgotPassword(value('email'));
+      return r.ok ? { message: r.data.message } : { error: r.message };
+    }
+    if (action === 'reset-password') {
+      const r = await resetPassword(resetToken, form.elements.password.value);
+      return r.ok ? { next: '/login/', message: r.data.message } : { error: r.message };
+    }
     // profile: save the details, then each document in its own request (keeps every request small).
     const body = {
       phone: normalizePhone(value('phone')), college: value('college'), city: value('city'), state: value('state'),
@@ -96,7 +105,7 @@ export function mountAuth() {
 
   const resend = form.querySelector('[data-auth-resend]');
   const busy = (active) => {
-    btn.disabled = active;
+    btn.disabled = active || (action === 'reset-password' && !resetToken);
     if (resend) resend.disabled = active;
     form.toggleAttribute('aria-busy', active);
   };
@@ -114,15 +123,33 @@ export function mountAuth() {
 
   on(form, 'submit', async (e) => {
     e.preventDefault();
+    if (btn.disabled) return;
     say('');
     const bad = inputs.filter((i) => !check(i));
     if (bad.length) { bad[0].focus(); say('Fix the highlighted fields.', 'error'); return; }
     busy(true);
     const res = await submit();
     if (res.error) { busy(false); say(res.error, 'error'); return; }
-    say(DONE[action], 'ok');
-    setTimeout(() => navigate(res.next), 900);
+    say(res.message || DONE[action], 'ok');
+    if (res.next) {
+      if (action === 'reset-password') history.replaceState(history.state, '', location.pathname + location.search);
+      const timer = setTimeout(() => navigate(res.next), 900);
+      cleanups.push(() => clearTimeout(timer));
+    } else {
+      busy(false);
+    }
   });
+
+  if (action === 'reset-password') {
+    const readResetLink = () => {
+      resetToken = new URLSearchParams(location.hash.slice(1)).get('token');
+      if (form.hasAttribute('aria-busy')) return;
+      btn.disabled = !resetToken;
+      say(resetToken ? '' : 'Open the link in your password reset email or request a new link.', resetToken ? '' : 'error');
+    };
+    readResetLink();
+    on(window, 'hashchange', readResetLink);
+  }
 
   if (action === 'profile' && !sessionHints().loggedIn) say('Sign in first, then complete your profile here.', 'error');
 
