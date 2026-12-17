@@ -173,6 +173,6 @@ type PayeeCheckout = {
   redirect_url?: string;
 };
 
-export function lookupPayeeCheckout(reference: string, email: string): Promise<ApiResult<PayeeCheckout>> {
-  return request('/payments/payee/lookup/', { method: 'POST', body: { reference, email }, cache: 'no-store' });
+export function lookupPayeeCheckout(token: string): Promise<ApiResult<PayeeCheckout>> {
+  return request('/payments/payee/lookup/', { method: 'POST', body: { token }, cache: 'no-store' });
 }

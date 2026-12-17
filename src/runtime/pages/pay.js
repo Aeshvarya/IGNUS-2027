@@ -10,32 +10,29 @@ export function mountPayeeCheckout() {
   const root = document.querySelector('[data-payee-checkout]');
   if (!root) return () => {};
   const select = (name) => root.querySelector(`[data-payee-${name}]`);
-  const form = select('form');
-  const submit = select('submit');
   const refresh = select('refresh');
   const result = select('result');
-  const inputs = form.querySelectorAll('input');
   const feedback = select('feedback');
   const portal = select('portal');
   const instructions = select('instructions');
   let alive = true;
   let loading = false;
 
-  async function lookup(event) {
-    event.preventDefault();
+  const token = new URLSearchParams(location.hash.slice(1)).get('token');
+  if (!token || !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+    feedback.textContent = 'Open the private link in your payment request email. Ask IGNUS for a new link if you no longer have it.';
+    return () => {};
+  }
+  refresh.hidden = false;
+
+  async function lookup() {
     if (loading) return;
-    loading = submit.disabled = refresh.disabled = true;
+    loading = refresh.disabled = true;
     result.hidden = true;
     feedback.textContent = 'Checking payment…';
-    const values = new FormData(form);
-    inputs.forEach((input) => { input.readOnly = true; });
-    const response = await lookupPayeeCheckout(
-      String(values.get('reference')).trim(),
-      String(values.get('email')).trim(),
-    );
+    const response = await lookupPayeeCheckout(token);
     if (!alive) return;
-    loading = submit.disabled = refresh.disabled = false;
-    inputs.forEach((input) => { input.readOnly = false; });
+    loading = refresh.disabled = false;
     if (!response.ok) {
       feedback.textContent = response.message;
       return;
@@ -84,15 +81,10 @@ export function mountPayeeCheckout() {
     }
     result.hidden = false;
   }
-  function clearResult() {
-    result.hidden = true;
-    feedback.textContent = '';
-  }
-  form.addEventListener('submit', lookup);
-  form.addEventListener('input', clearResult);
+  refresh.addEventListener('click', lookup);
+  void lookup();
   return () => {
     alive = false;
-    form.removeEventListener('submit', lookup);
-    form.removeEventListener('input', clearResult);
+    refresh.removeEventListener('click', lookup);
   };
 }
